@@ -4,6 +4,7 @@ defmodule Mjw.Messages.Message do
   alias Mjw.Accounts.User
 
   schema "messages" do
+    # refer to the user of the other side of the communication, cannot be user 1 (me)
     belongs_to :user, User
     # the parent message, could be nil for cold message
     field :refer, :id
