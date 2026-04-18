@@ -13,7 +13,6 @@ defmodule Mjw.Accounts do
   @behaviour Multiplex.Session
   @ets_sessions Mjw.Accounts.Sessions
   @background_delay 3600
-  @token_length 12
 
   defstruct stack: [], queue: [], epoch: nil
 
@@ -42,9 +41,6 @@ defmodule Mjw.Accounts do
       {:noreply, %{state | queue: [token | stack], stack: [], epoch: now}, :hibernate}
     end
   end
-
-  @impl true
-  def new_token(), do: Base.encode64(:crypto.strong_rand_bytes(@token_length))
 
   @impl true
   def is_worthy?(token) do

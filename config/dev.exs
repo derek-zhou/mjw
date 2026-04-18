@@ -25,6 +25,9 @@ config :mjw, MjwWeb.Endpoint,
   code_reloader: true,
   debug_errors: true
 
+config :mjw,
+  default_web_domain: "mjw.3qin.us"
+
 # ## SSL Support
 #
 # In order to use HTTPS in development, a self-signed

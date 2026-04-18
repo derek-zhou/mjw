@@ -6,7 +6,7 @@ defmodule Mjw.Accounts.User do
   schema "users" do
     field :fed_mail, :string
     field :name, :string
-    
+
     timestamps()
   end
 

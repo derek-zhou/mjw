@@ -14,6 +14,12 @@ defmodule Mjw.Application do
       {Phoenix.PubSub, name: Mjw.PubSub},
       # Start a worker by calling: Mjw.Worker.start_link(arg)
       # {Mjw.Worker, arg},
+      # Start the stasher server
+      Mjw.Stasher,
+      # start the registry for theaters
+      {Registry, keys: :unique, name: MjwWeb.Theaters},
+      # start the supervisor for theaters
+      {DynamicSupervisor, strategy: :one_for_one, name: MjwWeb.TheaterSupervisor},
       # Start to serve requests, typically the last entry
       MjwWeb.Endpoint
     ]

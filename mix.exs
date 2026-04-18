@@ -51,6 +51,7 @@ defmodule Mjw.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:md, "~> 0.12.0"},
+      {:multipart, "~> 0.6.0"},
       {:httpoison, "~> 1.7"},
       {:gen_smtp, "~> 1.1"},
       {:hackney, path: "../hackney", override: true},

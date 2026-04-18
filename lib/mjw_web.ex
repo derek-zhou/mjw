@@ -38,7 +38,6 @@ defmodule MjwWeb do
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
-
       use Gettext, backend: MjwWeb.Gettext
 
       import Plug.Conn
@@ -53,6 +52,54 @@ defmodule MjwWeb do
         endpoint: MjwWeb.Endpoint,
         router: MjwWeb.Router,
         statics: MjwWeb.static_paths()
+    end
+  end
+
+  def theater do
+    quote do
+      unquote(verified_routes())
+
+      use Gettext, backend: MjwWeb.Gettext
+      alias Multiplex.{Theater, Seat}
+      @behaviour Theater
+
+      def kind(), do: Theater
+      def previous(), do: MjwWeb.CommonLayout
+      def terminate(_theater), do: :ok
+      def handle_exit(_pid, _reason, _theater), do: :unchanged
+      def handle_timeout(_theater), do: :unchanged
+      def handle_info(_msg, _theater), do: :unchanged
+      def handle_post(_params, _seat, _theater), do: {:unchanged, :unchanged}
+      def handle_upload(_data, _attrs, _seat, _theater), do: {:unchanged, :unchanged}
+      def start(_path_info), do: {:error, :not_found}
+      def init_flashes(_theater, _params, _session), do: {:ok, nil}
+      def supervisor(), do: MjwWeb.TheaterSupervisor
+      def registry(), do: MjwWeb.Theaters
+
+      defoverridable Theater
+      defp upload_dir(), do: Path.join([:code.priv_dir(:roastidious), "static", "uploads"])
+    end
+  end
+
+  def scene do
+    quote do
+      use Phoenix.VerifiedRoutes,
+        router: MjwWeb.Router,
+        endpoint: MjwWeb.Endpoint,
+        statics: ~w(css images js)
+
+      use Gettext, backend: MjwWeb.Gettext
+      alias Multiplex.Scene
+      @behaviour Scene
+
+      def kind(), do: Scene
+      def previous(), do: nil
+
+      def handle_load(_, _, _), do: {:ok, nil}
+      def handle_upload(_, _, _, _), do: {:error, "Uploading not supported"}
+      def handle_post(_, _, _), do: {:error, "Posting not supported"}
+
+      defoverridable Scene
     end
   end
 

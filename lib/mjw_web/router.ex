@@ -1,8 +1,41 @@
 defmodule MjwWeb.Router do
   use MjwWeb, :router
 
+  import Multiplex.Plugs
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+    plug :put_secure_browser_headers
+    plug MjwWeb.LocalePlug
+    plug :fetch_cookies
+    plug :make_session, session_storage: Mjw.Accounts
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
+  end
+
+  scope "/", MjwWeb do
+    pipe_through [:browser]
+
+    get "/", PageController, :index
+    # from cross site post, let user confirm
+    # there is no CSRF protection here, in this scope, so don't do meaningful POST
+    options "/", PageController, :preflight
+    post "/", PageController, :post
+  end
+
+  scope "/", MjwWeb do
+    alias Multiplex.Controller, as: Multiplex
+    alias MjwWeb.{CommonLayout, Bridge, Conversation, Retrieve, Compose, Landing}
+
+    pipe_through [:browser, :validate_theater]
+    match :*, "/common", Multiplex, CommonLayout, alias: false
+    match :*, "/landing", Multiplex, Landing, alias: false
+    match :*, "/retrieve/:handle", Multiplex, Retrieve, alias: false
+    match :*, "/compose", Multiplex, Compose, alias: false
+    match :*, "/bridge", Multiplex, Bridge, alias: false
+    match :*, "/conversation/:user_id", Multiplex, Conversation, alias: false
   end
 
   scope "/api", MjwWeb do
