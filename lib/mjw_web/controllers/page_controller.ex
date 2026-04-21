@@ -5,6 +5,7 @@ defmodule MjwWeb.PageController do
 
   alias Mjw.Stasher
   alias Mjw.Accounts.User
+  alias Mjw.Messages.Message
 
   def index(conn, _params) do
     case Map.fetch(get_session(conn), :user) do
@@ -23,9 +24,12 @@ defmodule MjwWeb.PageController do
     |> send_resp(:no_content, "")
   end
 
-  def post(conn, %{"subject" => subject, "body" => body, "message-id" => id} = m) do
+  def post(conn, %{"Subject" => subject, "Body" => body, "Message-ID" => id} = m) do
+    # refer is not validated stored as a string for now
+    m = %Message{subject: subject, body: body, refer: m["In-Reply-To"], external_id: id}
+
     handle =
-      %{subject: subject, body: body, peer_id: id, in_reply_to: m["in-reply-to"]}
+      m
       |> Stasher.remember()
       |> Base.url_encode64()
 

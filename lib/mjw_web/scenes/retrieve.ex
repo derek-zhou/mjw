@@ -28,7 +28,7 @@ defmodule MjwWeb.Retrieve do
         {:ok, flash_error(dgettext("errors", "Illegal Markdown syntax"))}
 
       {:error, reason} ->
-        {:ok, flash_error(reason)}
+        {:ok, flash_error(inspect(reason))}
 
       e ->
         {:ok, flash_error(inspect(e))}
@@ -44,7 +44,8 @@ defmodule MjwWeb.Retrieve do
   def handle_post(%{"action" => "post", "handle" => handle}, _path_info, %{user: user}) do
     with {:ok, key} <- Base.url_decode64(handle),
          {:ok, m} <- Stasher.retrieve(key),
-         {:ok, _message} <- Messages.post_message(m, user) do
+         {:ok, m} <- Messages.create_draft(m, user),
+         {:ok, _m} <- Messages.post_message(m, user) do
       {:ok, flash_info(gettext("message posted")), []}
     else
       {:error, :expired} ->
@@ -54,7 +55,7 @@ defmodule MjwWeb.Retrieve do
         {:ok, flash_error(dgettext("errors", "Illegal Markdown syntax")), []}
 
       {:error, reason} ->
-        {:ok, flash_error(reason), []}
+        {:ok, flash_error(inspect(reason)), []}
 
       e ->
         {:ok, flash_error(inspect(e)), []}
