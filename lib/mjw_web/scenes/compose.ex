@@ -47,7 +47,31 @@ defmodule MjwWeb.Compose do
     with {m_id, ""} <- Integer.parse(id_str),
          m when m != nil <- Messages.get_message(m_id),
          {:ok, _m} <- Messages.delete_draft(m, user) do
-      {:ok, flash_info(gettext("draft deleted")), []}
+      {:ok, %__MODULE__{template: :edit, message: nil}, []}
+    else
+      {:error, :forbidden} ->
+        {:ok, flash_error(dgettext("error", "Not authorized")), []}
+
+      {:error, reason} ->
+        {:ok, flash_error(inspect(reason)), []}
+
+      e ->
+        {:ok, flash_error(inspect(e)), []}
+    end
+  end
+
+  @impl true
+  def handle_post(
+        %{
+          "action" => "edit",
+          "message-id" => id_str
+        },
+        _path_info,
+        _session
+      ) do
+    with {m_id, ""} <- Integer.parse(id_str),
+         m when m != nil <- Messages.get_message(m_id) do
+      {:ok, %__MODULE__{template: :edit, message: m}, []}
     else
       {:error, :forbidden} ->
         {:ok, flash_error(dgettext("error", "Not authorized")), []}
@@ -73,8 +97,8 @@ defmodule MjwWeb.Compose do
       ) do
     with {m_id, ""} <- Integer.parse(id_str),
          m when m != nil <- Messages.get_message(m_id),
-         {:ok, _m} <- Messages.update_draft(m, %{subject: subject, body: body}, user) do
-      {:ok, flash_info(gettext("draft saved")), []}
+         {:ok, m} <- Messages.update_draft(m, %{subject: subject, body: body}, user) do
+      {:ok, %__MODULE__{template: :preview, message: m}, []}
     else
       {:error, :forbidden} ->
         {:ok, flash_error(dgettext("error", "Not authorized")), []}
@@ -128,23 +152,20 @@ defmodule MjwWeb.Compose do
   def handle_post(
         %{
           "action" => "post",
-          "subject" => subject,
-          "body" => body,
-          "message-id" => id_str
+          "message-id" => id_str,
+          "to" => to
         },
         _path_info,
-        %{user: %User{id: 1} = user}
+        %{user: %User{id: 1}}
       ) do
-    # if there is message-id (load from draft, use it to derive everything
     with {m_id, ""} <- Integer.parse(id_str),
          m when m != nil <- Messages.get_message(m_id),
-         {:ok, m} <- Messages.update_draft(m, %{subject: subject, body: body}, user) do
-      case Messages.send_message(m) do
-        {:ok, _message} -> {:ok, flash_info(gettext("message sent")), []}
-        {:redirect, url} -> {:redirect, url, []}
-        {:error, reason} -> {:ok, flash_error(reason), []}
-      end
+         {:ok, _m} <- Messages.send_message(m, to) do
+      {:ok, flash_info(gettext("message sent")), []}
     else
+      {:redirect, url} ->
+        {:redirect, url, []}
+
       {:error, :forbidden} ->
         {:ok, flash_error(dgettext("error", "Not authorized")), []}
 
@@ -160,26 +181,27 @@ defmodule MjwWeb.Compose do
   def handle_post(
         %{
           "action" => "post",
-          "subject" => subject,
-          "body" => body,
-          "in-reply-to" => irt
+          "message-id" => id_str
         },
         _path_info,
-        %{user: %User{id: 1} = user}
+        %{user: %User{id: 1}}
       ) do
-    # try to derive everything from irt
-    m = %Message{subject: subject, body: body, refer: irt}
+    with {m_id, ""} <- Integer.parse(id_str),
+         m when m != nil <- Messages.get_message(m_id),
+         {:ok, _m} <- Messages.send_message(m) do
+      {:ok, flash_info(gettext("message sent")), []}
+    else
+      {:redirect, url} ->
+        {:redirect, url, []}
 
-    case Messages.create_draft(m, user) do
+      {:error, :forbidden} ->
+        {:ok, flash_error(dgettext("error", "Not authorized")), []}
+
       {:error, reason} ->
         {:ok, flash_error(inspect(reason)), []}
 
-      {:ok, m} ->
-        case Messages.send_message(m) do
-          {:ok, _message} -> {:ok, flash_info(gettext("message sent")), []}
-          {:redirect, url} -> {:redirect, url, []}
-          {:error, reason} -> {:ok, flash_error(reason), []}
-        end
+      e ->
+        {:ok, flash_error(inspect(e)), []}
     end
   end
 
@@ -187,68 +209,6 @@ defmodule MjwWeb.Compose do
   def handle_post(
         %{
           "action" => "post",
-          "subject" => subject,
-          "body" => body,
-          "to" => to
-        },
-        _path_info,
-        %{user: %User{id: 1} = user}
-      )
-      when is_integer(to) do
-    m = %Message{subject: subject, body: body}
-
-    case Messages.create_draft(m, user) do
-      {:error, reason} ->
-        {:ok, flash_error(inspect(reason)), []}
-
-      {:ok, m} ->
-        case Accounts.get_user(to) do
-          nil ->
-            {:ok, flash_error(dgettext("error", "No recipients")), []}
-
-          peer ->
-            case Messages.send_message(m, peer) do
-              {:ok, _message} -> {:ok, flash_info(gettext("message sent")), []}
-              {:redirect, url} -> {:redirect, url, []}
-              {:error, reason} -> {:ok, flash_error(reason), []}
-            end
-        end
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{
-          "action" => "post",
-          "subject" => subject,
-          "body" => body,
-          "to" => to
-        },
-        _path_info,
-        %{user: %User{id: 1} = user}
-      )
-      when is_binary(to) do
-    m = %Message{subject: subject, body: body}
-
-    case Messages.create_draft(m, user) do
-      {:error, reason} ->
-        {:ok, flash_error(inspect(reason)), []}
-
-      {:ok, m} ->
-        case Messages.send_message(m, to) do
-          {:ok, _message} -> {:ok, flash_info(gettext("message sent")), []}
-          {:redirect, url} -> {:redirect, url, []}
-          {:error, reason} -> {:ok, flash_error(reason), []}
-        end
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{
-          "action" => "post",
-          "subject" => subject,
-          "body" => body,
           "message-id" => id_str
         },
         _path_info,
@@ -257,7 +217,6 @@ defmodule MjwWeb.Compose do
     # if there is message-id (load from draft, use it to derive everything
     with {m_id, ""} <- Integer.parse(id_str),
          m when m != nil <- Messages.get_message(m_id),
-         {:ok, m} <- Messages.update_draft(m, %{subject: subject, body: body}, user),
          {:ok, _message} <- Messages.post_message(m, user) do
       {:ok, flash_info(gettext("message posted")), []}
     else
@@ -269,63 +228,6 @@ defmodule MjwWeb.Compose do
 
       e ->
         {:ok, flash_error(inspect(e)), []}
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{
-          "action" => "post",
-          "subject" => subject,
-          "body" => body
-        } = params,
-        _path_info,
-        %{user: user}
-      ) do
-    m = %Message{subject: subject, body: body, refer: params["in-reply-to"]}
-
-    with {:ok, m} <- Messages.create_draft(m, user),
-         {:ok, m} <- Messages.update_draft(m, %{subject: subject, body: body}, user),
-         {:ok, _message} <- Messages.post_message(m, user) do
-      {:ok, flash_info(gettext("message posted")), []}
-    else
-      {:error, :forbidden} ->
-        {:ok, flash_error(dgettext("error", "Not authorized")), []}
-
-      {:error, reason} ->
-        {:ok, flash_error(inspect(reason)), []}
-
-      e ->
-        {:ok, flash_error(inspect(e)), []}
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{
-          "action" => "post",
-          "subject" => subject,
-          "body" => body
-        } = params,
-        _path_info,
-        _session
-      ) do
-    user = Accounts.create_user!()
-    m = %Message{subject: subject, body: body, refer: params["in-reply-to"]}
-
-    with {:ok, m} <- Messages.create_draft(m, user),
-         {:ok, m} <- Messages.update_draft(m, %{subject: subject, body: body}, user),
-         {:ok, _message} <- Messages.post_message(m, user) do
-      {:ok, flash_info(gettext("message posted")), [user: user]}
-    else
-      {:error, :forbidden} ->
-        {:ok, flash_error(dgettext("error", "Not authorized")), user: user}
-
-      {:error, reason} ->
-        {:ok, flash_error(inspect(reason)), user: user}
-
-      e ->
-        {:ok, flash_error(inspect(e)), user: user}
     end
   end
 
