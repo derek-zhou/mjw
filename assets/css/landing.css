@@ -1,0 +1,122 @@
+:host {
+    visibility: visible;
+}
+a {
+    cursor: pointer;
+    color: rgb(147 51 234);
+}
+a:focus, a:hover {
+    color: rgb(75 85 99);
+}
+span {
+    white-space: nowrap;
+}
+.button {
+    display: inline-block;
+    flex: none;
+    appearance: none;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgb(147 51 234);
+    cursor: pointer;
+}
+.button:focus, .button:hover {
+    color: rgb(75 85 99);
+}
+.button[disabled] {
+    cursor: default;
+    opacity: 0.5;
+}
+.landing-container {
+    border-radius: 0.25rem;
+    background-color: rgb(255 255 255);
+    padding: 0.5rem;
+}
+.landing-section {
+    display: flow-root;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    color: rgb(41 37 36);
+}
+.landing-section h1 {
+    font-family: Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium', 'Nimbus Sans Narrow', sans-serif-condensed, sans-serif;
+    margin-bottom: 4rem;
+    font-size: 3.75rem;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.landing-section h3 {
+    font-family: Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium', 'Nimbus Sans Narrow', sans-serif-condensed, sans-serif;
+    margin-bottom: 3rem;
+    text-align: center;
+    font-size: 2.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+}
+.landing-section h4 {
+    font-family: Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium', 'Nimbus Sans Narrow', sans-serif-condensed, sans-serif;
+    margin-bottom: 3rem;
+    text-align: center;
+    font-size: 1.875rem;
+    line-height: 1.25;
+    font-weight: 600;
+    font-style: italic;
+}
+.landing-section ul {
+    margin-bottom: 3rem;
+    list-style-position: inside;
+    list-style-type: disc;
+    padding-left: 0.5rem;
+}
+.landing-section ul li {
+    font-family: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+}
+.landing-section .toolbar {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+}
+.landing-section .toolbar .button {
+    background-color: rgb(147 51 234);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    font-size: 1.5rem;
+    color: rgb(255 255 255);
+}
+@media (min-width: 720px) {
+    .landing-section {
+	padding-top: 4rem;
+	padding-bottom: 4rem;
+    }
+    .landing-section h1 {
+    	font-size: 4.5rem;
+    }
+    .landing-section h3 {
+    	font-size: 3rem;
+    }
+    .landing-section h4 {
+    	font-size: 2.25rem;
+    }
+    .landing-section ul li {
+	font-size: 1.875rem;
+    }
+    .landing-section img.left {
+	float: left;
+	padding-right: 2rem;
+    }
+    .landing-section img.right {
+	float: right;
+    	padding-left: 2rem;
+    }
+}

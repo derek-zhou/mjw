@@ -1,0 +1,210 @@
+:host {
+    visibility: visible;
+}
+a {
+    cursor: pointer;
+    color: rgb(147 51 234);
+}
+a:focus, a:hover {
+    color: rgb(75 85 99);
+}
+.logo {
+    flex-grow: 1;
+    text-align: left;
+}
+.logo img {
+    display: inline;
+    height: 4rem;
+}
+.toolbox {
+    flex-grow: 1;
+    min-width: 75%;
+}
+.profile-box {
+    flex-shrink: 1;
+}
+.profile {
+    width: 100%;
+}
+.picture {
+    height: 4rem;
+}
+.pressed {
+    border-width: 1px;
+    border-radius: 0.25rem;
+    border-color: rgb(147 51 234);
+}
+.profile-container {
+    display: flow-root;
+    border-radius: 0.25rem;
+    background-color: rgb(240 253 244);
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.5rem;
+}
+.button {
+    display: inline-block;
+    flex: none;
+    appearance: none;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    color: rgb(147 51 234);
+    cursor: pointer;
+}
+.button:focus, .button:hover {
+    color: rgb(75 85 99);
+}
+.button[disabled] {
+    cursor: default;
+    opacity: 0.5;
+}
+.nav-bar {
+    margin-bottom: 0.25rem;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.nav-bar .tab-button {
+    display: flex;
+    flex-direction: row;
+}
+.nav-bar .button {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    color: rgb(217 119 6);
+}
+.nav-bar .button[disabled] {
+    opacity: 1;
+    border-bottom-width: 0.15rem;
+    border-radius: 0;
+    border-color: rgb(147 51 234);
+}
+form.toolbox {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+form.toolbox input[type="text"] {
+    border-radius: 0.25rem;
+    border-width: 1px;
+    border-color: rgb(209 213 219);
+    font-size: 0.875rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    flex-grow: 1;
+}
+form.toolbox .button {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-width: 1px;
+    border-radius: 0.25rem;
+    border-color: rgb(209 213 219);
+    color: rgb(217 119 6);
+}
+form.profile {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+form.profile input[type="text"] {
+    width: auto;
+    border-radius: 0.25rem;
+    border-width: 1px;
+    border-color: rgb(75 85 99);
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    line-height: 1.625;
+    flex-grow: 1;
+}
+form.profile label {
+    margin-bottom: 0.5rem;
+    width: 100%;
+    flex: none;
+    line-height: 1.625;
+}
+form.profile textarea {
+    resize: none;
+    background-color: rgb(249 250 251);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-width: 1px;
+    border-color: rgb(75 85 99);
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+}
+form .button[type="reset"] {
+    background-color: rgb(219 39 119);
+    color: rgb(255 255 255);
+}
+form .button[type="submit"] {
+    background-color: rgb(147 51 234);
+    color: rgb(255 255 255);
+}
+form .button.reset {
+    background-color: rgb(219 39 119);
+    color: rgb(255 255 255);
+}
+form .button.submit {
+    background-color: rgb(147 51 234);
+    color: rgb(255 255 255);
+}
+form .button.wait {
+    background-color: rgb(217 119 6);
+    color: rgb(255 255 255);
+}
+p .button {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    padding-top: 0.125rem;
+    padding-bottom: 0.25rem;
+}
+p {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+@media (min-width: 512px) {
+    form.profile label {
+	margin-bottom: 0px;
+	margin-right: 0.25rem;
+	width: auto;
+	flex-grow: 1;
+    }
+}
+@media (min-width: 720px) {
+    .logo {
+	flex-grow: 0;
+    }
+    .toolbox {
+	order: 1;
+	min-width: 0%;
+    }
+    .profile-box {
+	order: 2;
+    }
+    .profile {
+	order: 3;
+    }
+}
