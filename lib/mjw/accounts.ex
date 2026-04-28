@@ -107,7 +107,7 @@ defmodule Mjw.Accounts do
   @doc """
   Update a user.
   """
-  def update_user!(%User{} = user, attrs) do
+  def update_user(%User{} = user, attrs) do
     user
     |> User.changeset(attrs)
     |> Repo.update!(returning: true)

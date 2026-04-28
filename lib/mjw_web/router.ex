@@ -6,8 +6,8 @@ defmodule MjwWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :put_secure_browser_headers
-    plug MjwWeb.LocalePlug
     plug :fetch_cookies
+    plug :set_locale, supported_locales: Gettext.known_locales(MjwWeb.Gettext)
     plug :make_session, session_storage: Mjw.Accounts
   end
 
@@ -27,11 +27,12 @@ defmodule MjwWeb.Router do
 
   scope "/", MjwWeb do
     alias Multiplex.Controller, as: Multiplex
-    alias MjwWeb.{CommonLayout, Bridge, Conversation, Retrieve, Compose, Landing}
+    alias MjwWeb.{CommonLayout, Bridge, Conversation, Retrieve, Compose, Landing, Config}
 
     pipe_through [:browser, :validate_theater]
     match :*, "/common", Multiplex, CommonLayout, alias: false
     match :*, "/landing", Multiplex, Landing, alias: false
+    match :*, "/config", Multiplex, Config, alias: false
     match :*, "/retrieve/:handle", Multiplex, Retrieve, alias: false
     match :*, "/compose", Multiplex, Compose, alias: false
     match :*, "/bridge", Multiplex, Bridge, alias: false

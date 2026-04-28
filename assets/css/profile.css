@@ -12,9 +12,20 @@ a:focus, a:hover {
     flex-grow: 1;
     text-align: left;
 }
+.logo a {
+    display: flex;
+    flex-direction: row;
+}
 .logo img {
     display: inline;
-    height: 4rem;
+    height: 2rem;
+}
+.logo h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.625;
+    color: rgb(0 0 0);
 }
 .toolbox {
     flex-grow: 1;

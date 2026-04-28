@@ -10,4 +10,8 @@ defmodule MjwWeb.Ids do
   def flash_info_div, do: "flash-info-div"
 
   def flash_error_div, do: "flash-error-div"
+
+  def dialog_container, do: "dialog-container"
+
+  def landing_container, do: "landing-container"
 end

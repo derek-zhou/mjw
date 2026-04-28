@@ -7,6 +7,7 @@ defmodule MjwWeb.CommonLayout do
 
   alias Multiplex.{Html, Scene, CustomContainer}
   alias MjwWeb.Ids
+  alias Mjw.Accounts.User
 
   defstruct template: nil,
             user: nil
@@ -29,7 +30,6 @@ defmodule MjwWeb.CommonLayout do
     [
       {:meta, nil, charset: "utf-8"},
       {:meta, nil, name: "viewport", content: "width=device-width, initial-scale=1.0"},
-      {:meta, nil, property: "og:image", content: url(~p"/images/roast_marshmallow.jpg")},
       # leave title empty for later layers
       {:title, ""},
       Html.styles([~p"/css/preflight.css", ~p"/css/app.css"]),
@@ -38,12 +38,32 @@ defmodule MjwWeb.CommonLayout do
   end
 
   defp footer() do
-    []
+    [
+      {:div, {:a, ""}, class: "nav"},
+      {:div,
+       [
+         "© ",
+         {:a, "roastidio.us", href: "https://blog.roastidio.us"},
+         ", 2026"
+       ], class: "copyright"}
+    ]
   end
 
-  defp header(%__MODULE__{}) do
-    []
+  defp header(%__MODULE__{user: user}) do
+    {:div, header_logo(logo_link(user)), class: "logo"}
   end
+
+  defp header_logo(link) do
+    {:a,
+     [
+       {:img, nil, src: ~p"/images/mjw_logo.png", alt: "Mails Just Work"},
+       {:h2, gettext("Mails Just Work")}
+     ], href: link}
+  end
+
+  defp logo_link(nil), do: ~p"/landing"
+  defp logo_link(%User{id: 1}), do: ~p"/bridge"
+  defp logo_link(%User{id: id}), do: ~p"/conversation/#{id}"
 
   defp html_viewport(assigns) do
     [

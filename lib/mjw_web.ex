@@ -17,7 +17,7 @@ defmodule MjwWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+  def static_paths, do: ~w(js css images favicon.ico robots.txt)
 
   def router do
     quote do
@@ -83,10 +83,7 @@ defmodule MjwWeb do
 
   def scene do
     quote do
-      use Phoenix.VerifiedRoutes,
-        router: MjwWeb.Router,
-        endpoint: MjwWeb.Endpoint,
-        statics: ~w(css images js)
+      unquote(verified_routes())
 
       use Gettext, backend: MjwWeb.Gettext
       alias Multiplex.Scene
@@ -100,6 +97,13 @@ defmodule MjwWeb do
       def handle_post(_, _, _), do: {:error, "Posting not supported"}
 
       defoverridable Scene
+    end
+  end
+
+  def component do
+    quote do
+      unquote(verified_routes())
+      use Gettext, backend: MjwWeb.Gettext
     end
   end
 

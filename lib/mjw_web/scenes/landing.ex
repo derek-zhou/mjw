@@ -6,11 +6,16 @@ defmodule MjwWeb.Landing do
   use MjwWeb, :scene
   alias MjwWeb.Ids
 
+  alias MjwWeb.Components.Landing
+
+  @impl true
+  def previous(), do: MjwWeb.CommonLayout
+
   @impl true
   def render(_) do
     %{
-      "_title" => gettext("Welcome, Stranger"),
-      Ids.inner_content() => []
+      "_title" => gettext("Welcome to Derek's FedMail instance"),
+      Ids.inner_content() => Landing.landing_page()
     }
   end
 end

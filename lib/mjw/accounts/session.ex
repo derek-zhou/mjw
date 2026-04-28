@@ -6,7 +6,7 @@ defmodule Mjw.Accounts.Session do
   @primary_key false
 
   schema "sessions" do
-    field :key, :string, primary_key: true
+    field :key, :binary, primary_key: true
     belongs_to :user, User
 
     timestamps(updated_at: false)

@@ -1,0 +1,74 @@
+defmodule MjwWeb.Config do
+  @moduledoc """
+  I am the callback module for the config page
+  """
+
+  use MjwWeb, :scene
+  alias MjwWeb.Ids
+
+  alias Mjw.Accounts
+  alias Mjw.Accounts.User
+  alias MjwWeb.Components.{App, Config}
+
+  defstruct template: nil,
+            user: nil,
+            flash_error: nil
+
+  @impl true
+  def previous(), do: MjwWeb.CommonLayout
+
+  @impl true
+  def handle_load(_params, _path_info, session), do: {:ok, %__MODULE__{user: session[:user]}}
+
+  @impl true
+  def handle_post(%{"action" => "save", "name" => name, "fed_mail" => fed_mail}, _path_info, %{
+        user: user
+      }) do
+    case Accounts.update_user(user, %{name: name, fed_mail: fed_mail}) do
+      {:ok, user} -> {:redirect, homepage(user), [user: user]}
+      {:error, _} -> {:ok, flash_error(dgettext("error", "Update failed")), []}
+    end
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
+        _path_info,
+        _session
+      ) do
+    user = Accounts.create_user!()
+
+    case Accounts.update_user(user, %{name: name, fed_mail: fed_mail}) do
+      {:ok, user} -> {:redirect, homepage(user), [user: user]}
+      {:error, _} -> {:ok, flash_error(dgettext("error", "Update failed")), []}
+    end
+  end
+
+  defp homepage(%User{id: 1}), do: ~p"/bridge"
+  defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
+
+  @impl true
+  def render(%__MODULE__{user: %User{name: name} = user}) do
+    %{
+      "_title" => gettext("Configuration for ") <> name,
+      Ids.inner_content() => Config.config_page(user)
+    }
+  end
+
+  @impl true
+  def render(%__MODULE__{template: :flash, flash_error: error}) do
+    %{Ids.flash_error_div() => App.flash(:error, error)}
+  end
+
+  @impl true
+  def render(%__MODULE__{user: nil}) do
+    %{
+      "_title" => gettext("Welcome, stranger"),
+      Ids.inner_content() => Config.config_page(nil)
+    }
+  end
+
+  defp flash_error(message) do
+    %__MODULE__{template: :flash, flash_error: message}
+  end
+end

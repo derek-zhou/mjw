@@ -16,6 +16,8 @@ defmodule Mjw.Application do
       # {Mjw.Worker, arg},
       # Start the stasher server
       Mjw.Stasher,
+      # start the accounts gen_server
+      Mjw.Accounts,
       # start the registry for theaters
       {Registry, keys: :unique, name: MjwWeb.Theaters},
       # start the supervisor for theaters

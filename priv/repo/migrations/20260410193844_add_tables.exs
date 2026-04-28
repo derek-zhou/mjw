@@ -12,7 +12,7 @@ defmodule Mjw.Repo.Migrations.AddTables do
 
     # make session table
     create table("sessions", primary_key: false) do
-      add :key, :string, size: 255, primary_key: true
+      add :key, :binary, primary_key: true
       add :user_id, references("users")
 
       timestamps(updated_at: false)
