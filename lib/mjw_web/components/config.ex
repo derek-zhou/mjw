@@ -23,12 +23,22 @@ defmodule MjwWeb.Components.Config do
 
   defp user_config_box(%User{name: name, fed_mail: fed_mail}) do
     [
-      {:h1, [gettext("Please tell me your name and FEDMail address: ")]},
+      {:h1, [gettext("User Information: ")]},
       {:form,
        [
-         {:input, name, type: "text", placeholder: gettext("Your name here"), name: "name"},
-         {:input, fed_mail,
-          type: "text", placeholder: gettext("Your FEDMail address here"), name: "fed_mail"},
+         {:div,
+          {:label,
+           [
+             gettext("The name you would like to ba called: "),
+             {:input, nil, value: name, type: "text", name: "name"}
+           ]}, class: "field"},
+         {:div,
+          {:label,
+           [
+             gettext("The FEDMail address you would like the replies to be sent to: "),
+             {:input, nil,
+              value: fed_mail, placeholder: "https://example.com/", type: "text", name: "fed_mail"}
+           ]}, class: "field"},
          CustomAction.stash("action", "save"),
          CustomAction.post()
        ], action: ~p"/config", method: "post"}

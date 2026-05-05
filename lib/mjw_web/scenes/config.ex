@@ -21,13 +21,12 @@ defmodule MjwWeb.Config do
   def handle_load(_params, _path_info, session), do: {:ok, %__MODULE__{user: session[:user]}}
 
   @impl true
-  def handle_post(%{"action" => "save", "name" => name, "fed_mail" => fed_mail}, _path_info, %{
-        user: user
-      }) do
-    case Accounts.update_user(user, %{name: name, fed_mail: fed_mail}) do
-      {:ok, user} -> {:redirect, homepage(user), [user: user]}
-      {:error, _} -> {:ok, flash_error(dgettext("error", "Update failed")), []}
-    end
+  def handle_post(
+        %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
+        _path_info,
+        %{user: user}
+      ) do
+    update_user(user, name, fed_mail)
   end
 
   @impl true
@@ -36,16 +35,23 @@ defmodule MjwWeb.Config do
         _path_info,
         _session
       ) do
-    user = Accounts.create_user!()
+    update_user(Accounts.create_user!(), name, fed_mail)
+  end
 
+  defp homepage(%User{id: 1}), do: ~p"/bridge"
+  defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
+
+  defp update_user(user, name, fed_mail) do
     case Accounts.update_user(user, %{name: name, fed_mail: fed_mail}) do
       {:ok, user} -> {:redirect, homepage(user), [user: user]}
       {:error, _} -> {:ok, flash_error(dgettext("error", "Update failed")), []}
     end
   end
 
-  defp homepage(%User{id: 1}), do: ~p"/bridge"
-  defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
+  @impl true
+  def render(%__MODULE__{template: :flash, flash_error: error}) do
+    %{Ids.flash_error_div() => App.flash(:error, error)}
+  end
 
   @impl true
   def render(%__MODULE__{user: %User{name: name} = user}) do
@@ -56,11 +62,6 @@ defmodule MjwWeb.Config do
   end
 
   @impl true
-  def render(%__MODULE__{template: :flash, flash_error: error}) do
-    %{Ids.flash_error_div() => App.flash(:error, error)}
-  end
-
-  @impl true
   def render(%__MODULE__{user: nil}) do
     %{
       "_title" => gettext("Welcome, stranger"),
@@ -68,7 +69,5 @@ defmodule MjwWeb.Config do
     }
   end
 
-  defp flash_error(message) do
-    %__MODULE__{template: :flash, flash_error: message}
-  end
+  defp flash_error(message), do: %__MODULE__{template: :flash, flash_error: message}
 end

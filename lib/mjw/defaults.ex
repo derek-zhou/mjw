@@ -22,11 +22,4 @@ defmodule Mjw.Defaults do
       _ -> 6
     end
   end
-
-  def remember_period() do
-    case Application.fetch_env(:roastidious, :remember_period) do
-      {:ok, v} -> v
-      _ -> 600
-    end
-  end
 end

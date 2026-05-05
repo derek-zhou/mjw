@@ -14,5 +14,8 @@ defmodule Mjw.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:fed_mail, :name])
+    |> validate_length(:name, max: 255, count: :bytes)
+    |> validate_length(:fed_mail, max: 255, count: :bytes)
+    |> validate_format(:fed_mail, ~r/^https:\/\//)
   end
 end

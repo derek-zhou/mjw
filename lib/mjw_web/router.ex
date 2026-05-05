@@ -19,6 +19,7 @@ defmodule MjwWeb.Router do
     pipe_through [:browser]
 
     get "/", PageController, :index
+    get "/compose", PageController, :compose
     # from cross site post, let user confirm
     # there is no CSRF protection here, in this scope, so don't do meaningful POST
     options "/", PageController, :preflight
@@ -27,14 +28,13 @@ defmodule MjwWeb.Router do
 
   scope "/", MjwWeb do
     alias Multiplex.Controller, as: Multiplex
-    alias MjwWeb.{CommonLayout, Bridge, Conversation, Retrieve, Compose, Landing, Config}
+    alias MjwWeb.{CommonLayout, Bridge, Conversation, Compose, Landing, Config}
 
     pipe_through [:browser, :validate_theater]
     match :*, "/common", Multiplex, CommonLayout, alias: false
     match :*, "/landing", Multiplex, Landing, alias: false
     match :*, "/config", Multiplex, Config, alias: false
-    match :*, "/retrieve/:handle", Multiplex, Retrieve, alias: false
-    match :*, "/compose", Multiplex, Compose, alias: false
+    match :*, "/compose/:handle", Multiplex, Compose, alias: false
     match :*, "/bridge", Multiplex, Bridge, alias: false
     match :*, "/conversation/:user_id", Multiplex, Conversation, alias: false
   end

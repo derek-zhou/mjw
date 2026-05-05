@@ -275,7 +275,7 @@ defmodule Mjw.Messages do
         |> Message.changeset(user_id: user_id)
         |> Repo.update!()
 
-      %Message{user_id: ^user_id} = message ->
+      message ->
         message
     end
   end

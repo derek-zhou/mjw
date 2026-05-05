@@ -63,21 +63,24 @@ defmodule MjwWeb do
       alias Multiplex.{Theater, Seat}
       @behaviour Theater
 
+      @theater_timeout 600_000
+
       def kind(), do: Theater
       def previous(), do: MjwWeb.CommonLayout
-      def terminate(_theater), do: :ok
-      def handle_exit(_pid, _reason, _theater), do: :unchanged
-      def handle_timeout(_theater), do: :unchanged
-      def handle_info(_msg, _theater), do: :unchanged
-      def handle_post(_params, _seat, _theater), do: {:unchanged, :unchanged}
-      def handle_upload(_data, _attrs, _seat, _theater), do: {:unchanged, :unchanged}
-      def start(_path_info), do: {:error, :not_found}
-      def init_flashes(_theater, _params, _session), do: {:ok, nil}
+      def terminate(_assigns), do: :ok
+      def handle_exit(_pid, _reason, assigns), do: assigns
+      def timeout(_assigns), do: @theater_timeout
+      def handle_info(_msg, assigns), do: assigns
+      def handle_post(_params, flashes, assigns), do: {flashes, assigns}
+      def handle_upload(_data, _attrs, flashes, assigns), do: {flashes, assigns}
+      def boot(_arg), do: {:error, :bad_request}
+      def start(_path_info, _session), do: {:error, :not_found}
+      def init_flashes(_assigns, _params, _session), do: {:ok, nil}
       def supervisor(), do: MjwWeb.TheaterSupervisor
       def registry(), do: MjwWeb.Theaters
 
       defoverridable Theater
-      defp upload_dir(), do: Path.join([:code.priv_dir(:roastidious), "static", "uploads"])
+      defp upload_dir(), do: Path.join([:code.priv_dir(:mjw), "static", "uploads"])
     end
   end
 
