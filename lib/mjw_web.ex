@@ -63,7 +63,7 @@ defmodule MjwWeb do
       alias Multiplex.{Theater, Seat}
       @behaviour Theater
 
-      @theater_timeout 600_000
+      @theater_timeout 1200_000
 
       def kind(), do: Theater
       def previous(), do: MjwWeb.CommonLayout
@@ -71,8 +71,8 @@ defmodule MjwWeb do
       def handle_exit(_pid, _reason, assigns), do: assigns
       def timeout(_assigns), do: @theater_timeout
       def handle_info(_msg, assigns), do: assigns
-      def handle_post(_params, flashes, assigns), do: {flashes, assigns}
-      def handle_upload(_data, _attrs, flashes, assigns), do: {flashes, assigns}
+      def handle_post(_params, flashes, assigns, _token), do: {flashes, assigns}
+      def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
       def boot(_arg), do: {:error, :bad_request}
       def start(_path_info, _session), do: {:error, :not_found}
       def init_flashes(_assigns, _params, _session), do: {:ok, nil}
@@ -95,9 +95,15 @@ defmodule MjwWeb do
       def kind(), do: Scene
       def previous(), do: nil
 
-      def handle_load(_, _, _), do: {:ok, nil}
-      def handle_upload(_, _, _, _), do: {:error, "Uploading not supported"}
-      def handle_post(_, _, _), do: {:error, "Posting not supported"}
+      def handle_load(_params, _path_info, _token, _session), do: {:ok, nil}
+
+      def handle_upload(_data, _attrs, _path_info, _token, _session) do
+        {:error, "Uploading not supported"}
+      end
+
+      def handle_post(_params, _path_info, _token, _session) do
+        {:error, "Posting not supported"}
+      end
 
       defoverridable Scene
     end

@@ -18,33 +18,41 @@ defmodule MjwWeb.Config do
   def previous(), do: MjwWeb.CommonLayout
 
   @impl true
-  def handle_load(_params, _path_info, session), do: {:ok, %__MODULE__{user: session[:user]}}
-
-  @impl true
-  def handle_post(
-        %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
-        _path_info,
-        %{user: user}
-      ) do
-    update_user(user, name, fed_mail)
+  def handle_load(_params, _path_info, _token, session) do
+    {:ok, %__MODULE__{user: session[:user]}}
   end
 
   @impl true
   def handle_post(
         %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
         _path_info,
+        token,
+        %{user: user}
+      ) do
+    update_user(token, user, name, fed_mail)
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
+        _path_info,
+        token,
         _session
       ) do
-    update_user(Accounts.create_user!(), name, fed_mail)
+    update_user(token, Accounts.create_user!(), name, fed_mail)
   end
 
   defp homepage(%User{id: 1}), do: ~p"/bridge"
   defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
 
-  defp update_user(user, name, fed_mail) do
+  defp update_user(token, user, name, fed_mail) do
     case Accounts.update_user(user, %{name: name, fed_mail: fed_mail}) do
-      {:ok, user} -> {:redirect, homepage(user), [user: user]}
-      {:error, _} -> {:ok, flash_error(dgettext("error", "Update failed")), []}
+      {:ok, user} ->
+        Accounts.update(token, user: user)
+        {:redirect, homepage(user)}
+
+      {:error, _} ->
+        {:ok, flash_error(dgettext("error", "Update failed"))}
     end
   end
 

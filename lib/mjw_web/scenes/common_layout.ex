@@ -13,7 +13,7 @@ defmodule MjwWeb.CommonLayout do
             user: nil
 
   @impl true
-  def handle_load(_params, _path_info, session) do
+  def handle_load(_params, _path_info, _token, session) do
     {:ok, %__MODULE__{user: session[:user]}}
   end
 
