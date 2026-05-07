@@ -27,7 +27,7 @@ defmodule Mjw.Repo.Migrations.AddTables do
       add :peer_message_id, :string, size: 255
       add :subject, :string, size: 255
       add :body, :text
-      timestamps(updated_at: false)
+      timestamps()
     end
   end
 end

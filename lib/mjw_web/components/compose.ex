@@ -1,0 +1,130 @@
+defmodule MjwWeb.Components.Compose do
+  use MjwWeb, :component
+
+  alias MjwWeb.Ids
+  alias Multiplex.{CustomAction, CustomContainer, CustomInput}
+  alias Mjw.Accounts.User
+  alias Mjw.Messages.Message
+
+  def edit_page(message, user, target) do
+    [
+      message_header(message, user, target),
+      edit_form(message)
+    ]
+  end
+
+  def preview_page(message, user, target, html) do
+    [
+      message_header(message, user, target),
+      preview_pane(html),
+      preview_toolbar()
+    ]
+  end
+
+  defp edit_form(%Message{} = message) do
+    {:form,
+     [
+       {:input, nil,
+        type: "text", name: "subject", placeholder: gettext("Subject"), value: message.subject},
+       CustomInput.textarea("body", message.body,
+         class: "editor",
+         placeholder: gettext("Markdown syntax supported")
+       ),
+       editor_toolbar(),
+       CustomAction.stash("action", "preview"),
+       CustomAction.post()
+     ]}
+  end
+
+  defp preview_pane(html) do
+    [
+      {:div, gettext("Draft preview: "), class: "preview-header"},
+      CustomContainer.shadow(
+        Ids.preview_text(),
+        [~p"/css/preflight.css", ~p"/css/article.css"],
+        html,
+        class: "user-content"
+      )
+    ]
+  end
+
+  defp message_header(%Message{} = message, user, target) do
+    CustomContainer.splice(
+      Ids.message_header(),
+      [
+        {:div,
+         [
+           gettext("Draft created: "),
+           date_string(message.inserted_at),
+           " ",
+           gettext("Draft last saved: "),
+           date_string(message.updated_at)
+         ], class: "message-dates"},
+        {:div,
+         [
+           gettext("From: "),
+           user_string(user),
+           " ",
+           gettext("To: "),
+           user_string(target)
+         ], class: "message-address"}
+      ]
+    )
+  end
+
+  defp preview_toolbar() do
+    {:div,
+     [
+       {:a, post_button(), class: "button"},
+       {:a, edit_button(), class: "button wait"}
+     ], class: "toolbar"}
+  end
+
+  defp editor_toolbar() do
+    {:div,
+     [
+       {:a, preview_button(), class: "button"},
+       {:a, delete_button(), class: "button reset"}
+     ], class: "toolbar"}
+  end
+
+  defp post_button() do
+    [
+      gettext("Post"),
+      CustomAction.stash("action", "post"),
+      CustomAction.post()
+    ]
+  end
+
+  defp edit_button() do
+    [
+      gettext("Post"),
+      CustomAction.stash("action", "post"),
+      CustomAction.post()
+    ]
+  end
+
+  defp preview_button() do
+    [
+      gettext("Post"),
+      CustomAction.stash("action", "preview"),
+      CustomAction.post()
+    ]
+  end
+
+  defp delete_button() do
+    [
+      gettext("Delete"),
+      CustomAction.stash("action", "delete"),
+      CustomAction.post()
+    ]
+  end
+
+  defp user_string(nil), do: gettext("unknown")
+  defp user_string(%User{name: nil}), do: gettext("annonymous")
+  defp user_string(%User{name: ""}), do: gettext("annonymous")
+  defp user_string(%User{name: name}), do: name
+
+  defp date_string(nil), do: gettext("future")
+  defp date_string(date), do: NaiveDateTime.to_string(date)
+end

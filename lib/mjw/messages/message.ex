@@ -23,7 +23,7 @@ defmodule Mjw.Messages.Message do
     field :subject, :string
     field :body, :string
 
-    timestamps(updated_at: false)
+    timestamps()
   end
 
   @doc false

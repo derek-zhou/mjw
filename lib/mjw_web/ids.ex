@@ -14,4 +14,8 @@ defmodule MjwWeb.Ids do
   def dialog_container, do: "dialog-container"
 
   def landing_container, do: "landing-container"
+
+  def preview_text, do: "preview-text"
+
+  def message_header, do: "message-header"
 end
