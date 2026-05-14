@@ -67,7 +67,7 @@ defmodule MjwWeb do
 
       def kind(), do: Theater
       def previous(), do: MjwWeb.CommonLayout
-      def terminate(_assigns), do: :ok
+      def cleanup(_assigns), do: :terminate
       def handle_exit(_pid, _reason, assigns), do: assigns
       def timeout(_assigns), do: @theater_timeout
       def handle_info(_msg, assigns), do: assigns
