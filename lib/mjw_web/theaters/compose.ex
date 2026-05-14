@@ -221,14 +221,8 @@ defmodule MjwWeb.Compose do
     }
   end
 
-  defp head_meta(:open, _user), do: Theater.status_meta(:open)
-
-  defp head_meta(status, user) do
-    [
-      Theater.status_meta(status),
-      Theater.redirect_meta(homepage(user))
-    ]
-  end
+  defp head_meta(:open, _user), do: []
+  defp head_meta(_status, user), do: Theater.redirect_meta(homepage(user))
 
   defp homepage(nil), do: ~p"/landing"
   defp homepage(%User{id: 1}), do: ~p"/bridge"

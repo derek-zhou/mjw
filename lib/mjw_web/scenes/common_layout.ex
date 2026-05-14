@@ -74,7 +74,7 @@ defmodule MjwWeb.CommonLayout do
         class: "header"
       ),
       CustomContainer.splice(Ids.inner_content(), [], class: "content"),
-      {:div, footer(), class: "footer"}
+      CustomContainer.splice(Ids.page_footer(), footer(), class: "footer")
     ]
   end
 

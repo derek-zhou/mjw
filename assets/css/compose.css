@@ -1,0 +1,57 @@
+:host {
+    visibility: visible;
+}
+a {
+    cursor: pointer;
+    color: rgb(147 51 234);
+}
+a:focus, a:hover {
+    color: rgb(75 85 99);
+}
+.button {
+    display: inline-block;
+    flex: none;
+    appearance: none;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    color: rgb(147 51 234);
+    cursor: pointer;
+}
+.button:focus, .button:hover {
+    color: rgb(75 85 99);
+}
+.button[disabled] {
+    cursor: default;
+    opacity: 0.5;
+}
+.toolbar .button {
+    background-color: rgb(147 51 234);
+    color: rgb(255 255 255);
+}
+.toolbar .button.reset {
+    background-color: rgb(219 39 119);
+}
+.toolbar .button.wait {
+    background-color: rgb(217 119 6);
+}
+textarea.editor {
+    margin-top: 0.5rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-width: 1px;
+    border-color: rgb(75 85 99);
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    height: 6rem;
+    margin-bottom: 0px;
+    box-sizing: border-box;
+}
