@@ -50,7 +50,8 @@ defmodule MjwWeb.Compose do
         %TheaterState{message: message},
         _params,
         session,
-        0
+        0,
+        _token
       ) do
     # only allow one seat, first come first serve
     flashes = %SeatState{user: session[:user]}
@@ -62,7 +63,7 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
-  def init_flashes(_theater, _params, _session, _seats), do: {:error, :unauthorized}
+  def init_flashes(_theater, _params, _session, _seats, _token), do: {:error, :unauthorized}
 
   @impl true
   def timeout(%TheaterState{status: :open}), do: @theater_timeout

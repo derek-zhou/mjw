@@ -23,4 +23,7 @@ defmodule MjwWeb.Ids do
   def preview_text, do: "preview-text"
 
   def message_header, do: "message-header"
+
+  # used in bridge
+  def conversation_list, do: "conversation-list"
 end

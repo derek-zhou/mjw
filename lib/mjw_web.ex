@@ -74,8 +74,8 @@ defmodule MjwWeb do
       def handle_post(_params, flashes, assigns, _token), do: {flashes, assigns}
       def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
       def boot(_arg), do: {:error, :bad_request}
-      def start(_path_info, _session), do: {:error, :not_found}
-      def init_flashes(_assigns, _params, _session), do: {:ok, nil}
+      def start(_path_info, _session, _token), do: {:error, :not_found}
+      def init_flashes(_assigns, _params, _session, _token), do: {:ok, nil}
       def supervisor(), do: MjwWeb.TheaterSupervisor
       def registry(), do: MjwWeb.Theaters
 
