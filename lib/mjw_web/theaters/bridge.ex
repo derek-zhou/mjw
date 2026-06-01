@@ -72,7 +72,7 @@ defmodule MjwWeb.Bridge do
   end
 
   @impl true
-  def side_effect(%{"action" => "compose"}, _flashes, _assigns, _token) do
+  def dispatch(%{"action" => "compose"}, _flashes, _assigns) do
     m = %Message{}
 
     case Compose.boot(m) do

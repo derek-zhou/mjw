@@ -13,7 +13,7 @@ defmodule MjwWeb.Landing do
   def previous(), do: MjwWeb.CommonLayout
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
+  def dispatch(%{"action" => "compose"}) do
     m = %Message{}
 
     case Compose.boot(m) do

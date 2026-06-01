@@ -118,7 +118,7 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def side_effect(%{"action" => "compose"}, _flashes, %TheaterState{peer: peer}, _token) do
+  def dispatch(%{"action" => "compose"}, _flashes, %TheaterState{peer: peer}) do
     m = %Message{user_id: peer.id}
 
     case Compose.boot(m) do
@@ -128,7 +128,7 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def side_effect(%{"action" => "reply", "target" => str}, _flashes, _assigns, _token) do
+  def dispatch(%{"action" => "reply", "target" => str}, _flashes, _assigns) do
     case Integer.parse(str) do
       {id, ""} ->
         case Messages.get_message(id) do
@@ -150,7 +150,7 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def side_effect(%{"action" => "edit", "target" => str}, _flashes, _assigns, _token) do
+  def dispatch(%{"action" => "edit", "target" => str}, _flashes, _assigns) do
     case Integer.parse(str) do
       {id, ""} ->
         case Messages.get_message(id) do
