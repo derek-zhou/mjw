@@ -4,12 +4,23 @@ defmodule MjwWeb.Landing do
   """
 
   use MjwWeb, :scene
-  alias MjwWeb.Ids
+  alias MjwWeb.{Ids, Compose}
 
   alias MjwWeb.Components.Landing
+  alias Mjw.Messages.Message
 
   @impl true
   def previous(), do: MjwWeb.CommonLayout
+
+  @impl true
+  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
+    m = %Message{}
+
+    case Compose.boot(m) do
+      {:ok, path} -> {:redirect, path}
+      {:error, reason} -> {:error, reason}
+    end
+  end
 
   @impl true
   def render(_) do

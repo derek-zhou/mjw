@@ -18,11 +18,12 @@ defmodule MjwWeb.Bridge do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.Ids
+  alias MjwWeb.{Ids, Compose}
   alias MjwWeb.Bridge.{TheaterState, ConversationState}
   alias MjwWeb.Components.{App, Bridge}
-  alias Mjw.Accounts
+  alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
+  alias Mjw.Messages.Message
   require Logger
 
   @impl true
@@ -71,6 +72,16 @@ defmodule MjwWeb.Bridge do
   end
 
   @impl true
+  def side_effect(%{"action" => "compose"}, _flashes, _assigns, _token) do
+    m = %Message{}
+
+    case Compose.boot(m) do
+      {:ok, path} -> {:redirect, path}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @impl true
   def render(%{conversations: conversations, flash_info: info, flash_error: error}) do
     sorted =
       conversations
@@ -86,5 +97,32 @@ defmodule MjwWeb.Bridge do
       Ids.flash_error_div() => App.flash(:error, error),
       Ids.inner_content() => Bridge.bridge_page(sorted)
     }
+  end
+
+  @doc """
+  broadcast a summary for a conversation, returns :ok
+  """
+  def summarize(id, messages) do
+    past = NaiveDateTime.from_gregorian_seconds(0)
+
+    {date, unread, total} =
+      Enum.reduce(messages, {past, 0, 0}, fn message, {date, unread, total} ->
+        {later_of(date, message.updated_at),
+         if(Messages.message_status(message) == :unread, do: unread + 1, else: unread), total + 1}
+      end)
+
+    Phoenix.PubSub.broadcast(Mjw.PubSub, "conversation_summary", %{
+      id: id,
+      last_received: date,
+      unread_count: unread,
+      total_count: total
+    })
+  end
+
+  defp later_of(date0, date1) do
+    case NaiveDateTime.before?(date0, date1) do
+      true -> date1
+      false -> date0
+    end
   end
 end

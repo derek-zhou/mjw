@@ -2,7 +2,7 @@ defmodule MjwWeb.Components.Landing do
   use MjwWeb, :component
 
   alias MjwWeb.Ids
-  alias Multiplex.CustomContainer
+  alias Multiplex.{CustomAction, CustomContainer}
 
   def landing_page() do
     CustomContainer.shadow(
@@ -66,7 +66,11 @@ defmodule MjwWeb.Components.Landing do
       {:h1, gettext("Fed up with EMail? try FedMail!")},
       {:h4,
        [
-         {:a, gettext("Write"), href: ~p"/compose"},
+         {:a,
+          [
+            gettext("Write"),
+            CustomAction.get(~p"/landing/?action=compose")
+          ]},
          gettext(" to me here!")
        ]},
       {:h4,

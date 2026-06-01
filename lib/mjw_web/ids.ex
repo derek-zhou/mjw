@@ -26,4 +26,13 @@ defmodule MjwWeb.Ids do
 
   # used in bridge
   def conversation_list, do: "conversation-list"
+
+  # used in conversation
+  def mail_list, do: "mail-list"
+
+  def message_head_div(id), do: "message-head-#{id}"
+
+  def message_text_div(id), do: "message-text-#{id}"
+
+  def message_children_div(id), do: "message-children-#{id}"
 end

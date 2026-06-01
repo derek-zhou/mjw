@@ -24,7 +24,6 @@ defmodule MjwWeb.Compose do
   alias MjwWeb.Components.{App, Compose}
   alias Mjw.{Accounts, Messages, Defaults}
   alias Mjw.Messages.Message
-  alias Mjw.Accounts.User
 
   require Logger
   @idle_timeout 10_000
@@ -97,15 +96,20 @@ defmodule MjwWeb.Compose do
         %TheaterState{message: %Message{id: nil}} = assigns,
         _token
       ) do
-    {flashes, %{assigns | status: :closed}}
+    {
+      %{flashes | flash_info: gettext("Draft deleted")},
+      %{assigns | status: :closed}
+    }
   end
 
   @impl true
   def handle_post(%{"action" => "delete"}, flashes, assigns, token) do
     with {:ok, state} <- do_create_user({flashes, assigns}, token),
-         {:ok, state} <- do_delete(state),
-         {:ok, state} <- do_status_change(state, :closed) do
-      state
+         {:ok, {flashes, assigns}} <- do_delete(state) do
+      {
+        %{flashes | flash_info: gettext("Draft deleted")},
+        %{assigns | status: :closed}
+      }
     else
       {:error, state} -> state
     end
@@ -120,9 +124,11 @@ defmodule MjwWeb.Compose do
   def handle_post(%{"action" => "post"}, flashes, assigns, token) do
     with {:ok, state} <- do_create_user({flashes, assigns}, token),
          {:ok, state} <- do_save(state),
-         {:ok, state} <- do_post(state),
-         {:ok, state} <- do_status_change(state, :closed) do
-      state
+         {:ok, {flashes, assigns}} <- do_post(state) do
+      {
+        %{flashes | flash_info: gettext("Message sent")},
+        %{assigns | status: :closed}
+      }
     else
       {:error, state} -> state
     end
@@ -136,10 +142,6 @@ defmodule MjwWeb.Compose do
       {:ok, html} -> %{state | html: html, mode: :preview}
       _ -> %{state | flash_error: dgettext("error", "Illegal Markdown syntax"), mode: :edit}
     end
-  end
-
-  defp do_status_change({flashes, %TheaterState{} = assigns}, status) do
-    {:ok, {flashes, %{assigns | status: status}}}
   end
 
   defp do_create_user({%SeatState{user: nil} = flashes, assigns}, token) do
@@ -207,7 +209,6 @@ defmodule MjwWeb.Compose do
         user: user,
         target_user: target,
         message: message,
-        status: status,
         flash_info: info,
         flash_error: error,
         mode: mode,
@@ -215,19 +216,11 @@ defmodule MjwWeb.Compose do
       }) do
     %{
       "_title" => title(mode),
-      "_head" => head_meta(status, user),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
       Ids.inner_content() => page_content(mode, message, user, target, html)
     }
   end
-
-  defp head_meta(:open, _user), do: []
-  defp head_meta(_status, user), do: Theater.redirect_meta(homepage(user))
-
-  defp homepage(nil), do: ~p"/landing"
-  defp homepage(%User{id: 1}), do: ~p"/bridge"
-  defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
 
   defp title(:preview), do: gettext("Previewing")
   defp title(:edit), do: gettext("Editing")

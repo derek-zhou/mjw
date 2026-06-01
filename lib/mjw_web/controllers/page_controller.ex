@@ -33,11 +33,4 @@ defmodule MjwWeb.PageController do
       {:error, reason} -> send_resp(conn, :bad_request, inspect(reason))
     end
   end
-
-  def compose(conn, _params) do
-    case Compose.boot(%Message{}) do
-      {:ok, path} -> redirect(conn, to: path)
-      {:error, reason} -> send_resp(conn, :bad_request, inspect(reason))
-    end
-  end
 end

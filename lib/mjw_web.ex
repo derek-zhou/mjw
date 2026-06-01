@@ -71,6 +71,7 @@ defmodule MjwWeb do
       def handle_exit(_pid, _reason, assigns), do: assigns
       def timeout(_assigns), do: @theater_timeout
       def handle_info(_msg, assigns), do: assigns
+      def side_effect(_params, _flashes, _assigns, _token), do: :ok
       def handle_post(_params, flashes, assigns, _token), do: {flashes, assigns}
       def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
       def boot(_arg), do: {:error, :bad_request}

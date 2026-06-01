@@ -19,7 +19,6 @@ defmodule MjwWeb.Router do
     pipe_through [:browser]
 
     get "/", PageController, :index
-    get "/compose", PageController, :compose
     # from cross site post, let user confirm
     # there is no CSRF protection here, in this scope, so don't do meaningful POST
     options "/", PageController, :preflight

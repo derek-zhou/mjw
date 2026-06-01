@@ -1,0 +1,20 @@
+:host {
+    visibility: visible;
+}
+a {
+    cursor: pointer;
+    color: rgb(147 51 234);
+}
+a:focus, a:hover {
+    color: rgb(75 85 99);
+}
+table {
+    width: 100%;
+}
+thead {
+    background-color: rgb(156 163 175);
+    text-transform: capitalize;
+}
+tr:nth-child(even) {
+    background-color: rgb(156 163 175);
+}    
