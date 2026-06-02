@@ -69,7 +69,8 @@ defmodule MjwWeb.Components.Landing do
          {:a,
           [
             gettext("Write"),
-            CustomAction.get(~p"/landing/?action=compose")
+            CustomAction.stash("action", "compose"),
+            CustomAction.post()
           ]},
          gettext(" to me here!")
        ]},

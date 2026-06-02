@@ -95,9 +95,7 @@ defmodule MjwWeb do
 
       def kind(), do: Scene
       def previous(), do: nil
-
       def handle_load(_params, _path_info, _token, _session), do: {:ok, nil}
-      def dispatch(_params), do: :ok
 
       def handle_upload(_data, _attrs, _path_info, _token, _session) do
         {:error, "Uploading not supported"}
