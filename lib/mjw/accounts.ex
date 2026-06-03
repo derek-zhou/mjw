@@ -14,7 +14,7 @@ defmodule Mjw.Accounts do
   @ets_sessions Mjw.Accounts.Sessions
   @background_delay 3600
 
-  defstruct stack: [], queue: [], epoch: nil
+  defstruct stack: [], queue: []
 
   @doc false
   def start_link(default) when is_list(default) do
@@ -24,22 +24,56 @@ defmodule Mjw.Accounts do
   @impl true
   def init(_) do
     ETS.new(@ets_sessions, [:duplicate_bag, :named_table, :public])
-    {:ok, %__MODULE__{epoch: NaiveDateTime.utc_now()}}
+    Process.send_after(self(), :house_keeping, @background_delay * 1000)
+    {:ok, %__MODULE__{}}
   end
 
   @impl true
-  def handle_cast(
-        {:enqueue, token},
-        %__MODULE__{queue: queue, stack: stack, epoch: epoch} = state
-      ) do
+  def handle_info(:house_keeping, %__MODULE__{queue: queue, stack: stack} = state) do
     now = NaiveDateTime.utc_now()
 
-    if NaiveDateTime.diff(now, epoch) < @background_delay do
-      {:noreply, %{state | stack: [token | stack]}}
-    else
-      house_keeping(now, queue)
-      {:noreply, %{state | queue: [token | stack], stack: [], epoch: now}, :hibernate}
+    count =
+      Enum.reduce(queue, 0, fn token, counter ->
+        if has_key?(token, :user) do
+          counter
+        else
+          ETS.delete(@ets_sessions, token)
+          counter + 1
+        end
+      end)
+
+    if count > 0 do
+      Logger.info("Accounts: #{count} session key in ets dropped")
     end
+
+    threshold =
+      now
+      |> NaiveDateTime.add(0 - Defaults.session_ttl())
+      |> NaiveDateTime.truncate(:second)
+
+    # cancel all expired sessions
+    expired =
+      Session
+      |> where([l], l.inserted_at < ^threshold)
+      |> Repo.all()
+
+    count =
+      Enum.reduce(expired, 0, fn session, counter ->
+        Repo.delete(session)
+        ETS.delete(@ets_sessions, session.key)
+        counter + 1
+      end)
+
+    if count > 0 do
+      Logger.info("Accounts: #{count} expired sessions in db deleted")
+    end
+
+    {:noreply, %{state | stack: [], queue: stack}}
+  end
+
+  @impl true
+  def handle_cast({:enqueue, token}, %__MODULE__{stack: stack} = state) do
+    {:noreply, %{state | stack: [token | stack]}}
   end
 
   @impl true
@@ -100,6 +134,15 @@ defmodule Mjw.Accounts do
   end
 
   @doc """
+  return all valid conversation ids as a MapSet
+  """
+  def all_conversation_ids() do
+    from(s in Session, select: s.user_id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
+  @doc """
   Creates a user.
   """
   def create_user!(), do: Repo.insert!(%User{}, returning: true)
@@ -110,7 +153,7 @@ defmodule Mjw.Accounts do
   def update_user(%User{} = user, attrs) do
     user
     |> User.changeset(attrs)
-    |> Repo.update!(returning: true)
+    |> Repo.update(returning: true)
   end
 
   @doc """
@@ -159,39 +202,5 @@ defmodule Mjw.Accounts do
     end
 
     [user: user]
-  end
-
-  defp house_keeping(now, queue) do
-    counter =
-      Enum.reduce(queue, 0, fn token, counter ->
-        if has_key?(token, :user) do
-          counter
-        else
-          ETS.delete(@ets_sessions, token)
-          counter + 1
-        end
-      end)
-
-    Logger.info("Accounts: #{counter} session key in ets dropped")
-
-    threshold =
-      now
-      |> NaiveDateTime.add(0 - Defaults.session_ttl())
-      |> NaiveDateTime.truncate(:second)
-
-    # cancel all expired sessions
-    expired =
-      Session
-      |> where([l], l.inserted_at < ^threshold)
-      |> Repo.all()
-
-    count =
-      Enum.reduce(expired, 0, fn session, counter ->
-        Repo.delete(session)
-        ETS.delete(@ets_sessions, session.key)
-        counter + 1
-      end)
-
-    Logger.info("Accounts: #{count} expired sessions in db deleted")
   end
 end

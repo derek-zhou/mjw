@@ -14,8 +14,6 @@ defmodule Mjw.Application do
       {Phoenix.PubSub, name: Mjw.PubSub},
       # Start a worker by calling: Mjw.Worker.start_link(arg)
       # {Mjw.Worker, arg},
-      # Start the stasher server
-      Mjw.Stasher,
       # start the accounts gen_server
       Mjw.Accounts,
       # start the registry for theaters

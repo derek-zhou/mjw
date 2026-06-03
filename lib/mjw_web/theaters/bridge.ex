@@ -18,7 +18,7 @@ defmodule MjwWeb.Bridge do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, Compose}
+  alias MjwWeb.{Ids, Compose, Conversation}
   alias MjwWeb.Bridge.{TheaterState, ConversationState}
   alias MjwWeb.Components.{App, Bridge}
   alias Mjw.{Accounts, Messages}
@@ -30,6 +30,15 @@ defmodule MjwWeb.Bridge do
   def init(_) do
     Phoenix.PubSub.subscribe(Mjw.PubSub, "conversation_summary")
     {:continue, %TheaterState{}}
+  end
+
+  @impl true
+  def handle_continue(%TheaterState{} = assigns) do
+    # boot all conversations. they will report back their statistics
+    # it is better to go over the database ourselves: no risk of race condition
+    # it may seem wasteful but idle conversation will idle out
+    Enum.each(Accounts.all_conversation_ids(), &Conversation.boot(&1))
+    assigns
   end
 
   @impl true
@@ -80,6 +89,9 @@ defmodule MjwWeb.Bridge do
       {:error, reason} -> {:error, reason}
     end
   end
+
+  @impl true
+  def dispatch(_params, _flashes, _assigns), do: :ok
 
   @impl true
   def render(%{conversations: conversations, flash_info: info, flash_error: error}) do

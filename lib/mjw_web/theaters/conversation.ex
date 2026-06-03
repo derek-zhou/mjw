@@ -28,6 +28,9 @@ defmodule MjwWeb.Conversation do
   require Logger
 
   @impl true
+  # conversation 1 would mean conversation to oneself, forbidden for now
+  def boot(1), do: {:error, :forbidden}
+
   def boot(c_id) do
     path = ~p"/conversation/#{c_id}"
 
@@ -38,6 +41,8 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
+  def init(1), do: {:error, :forbidden}
+
   def init(c_id) do
     case Accounts.get_user(c_id) do
       nil ->
@@ -168,6 +173,9 @@ defmodule MjwWeb.Conversation do
         {:error, :bad_request}
     end
   end
+
+  @impl true
+  def dispatch(_params, _flashes, _assigns), do: :ok
 
   defp try_parse_integer(str, alt) do
     case Integer.parse(str) do

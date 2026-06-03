@@ -19,11 +19,12 @@ defmodule MjwWeb.Compose do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.Ids
+  alias MjwWeb.{Ids, Conversation}
   alias MjwWeb.Compose.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Compose}
   alias Mjw.{Accounts, Messages, Defaults}
   alias Mjw.Messages.Message
+  alias Mjw.Accounts.User
 
   require Logger
   @idle_timeout 10_000
@@ -69,6 +70,22 @@ defmodule MjwWeb.Compose do
 
   @impl true
   def timeout(_), do: @idle_timeout
+
+  @impl true
+  def dispatch(_params, %SeatState{user: %User{id: 1}}, %TheaterState{status: :closed}) do
+    {:redirect, ~p"/bridge"}
+  end
+
+  @impl true
+  def dispatch(_params, %SeatState{user: %User{id: user_id}}, %TheaterState{status: :closed}) do
+    case Conversation.boot(user_id) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
+  end
+
+  @impl true
+  def dispatch(_params, _flashes, _assigns), do: :ok
 
   @impl true
   def handle_post(
