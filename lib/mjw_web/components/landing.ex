@@ -70,13 +70,13 @@ defmodule MjwWeb.Components.Landing do
           [
             gettext("Write"),
             CustomAction.stash("action", "compose"),
-            CustomAction.post()
+            CustomAction.post(~p"/common")
           ]},
          gettext(" to me here!")
        ]},
       {:h4,
        [
-         {:a, gettext("Host"), href: ~p"/config"},
+         {:a, gettext("Host and tell me"), href: ~p"/config"},
          gettext(" your own FedMail instance!")
        ]},
       {:h4,

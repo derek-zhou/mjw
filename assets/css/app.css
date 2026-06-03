@@ -31,10 +31,6 @@ div.progress-bar {
 }
 .viewport .header {
     margin-bottom: 0.25rem;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.25rem;
 }
 .content .content-text {
     border-radius: 0.25rem;

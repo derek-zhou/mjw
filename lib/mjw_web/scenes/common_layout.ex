@@ -5,8 +5,9 @@ defmodule MjwWeb.CommonLayout do
 
   use MjwWeb, :scene
 
-  alias Multiplex.{Html, Scene, CustomContainer}
-  alias MjwWeb.Ids
+  alias Multiplex.{Html, Scene, CustomContainer, CustomAction}
+  alias MjwWeb.{Ids, Compose}
+  alias Mjw.Messages.Message
   alias Mjw.Accounts.User
 
   defstruct template: nil,
@@ -15,6 +16,16 @@ defmodule MjwWeb.CommonLayout do
   @impl true
   def handle_load(_params, _path_info, _token, session) do
     {:ok, %__MODULE__{user: session[:user]}}
+  end
+
+  @impl true
+  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
+    m = %Message{}
+
+    case Compose.boot(m) do
+      {:ok, path} -> {:redirect, path}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @impl true
@@ -50,7 +61,11 @@ defmodule MjwWeb.CommonLayout do
   end
 
   defp header(%__MODULE__{user: user}) do
-    {:div, header_logo(logo_link(user)), class: "logo"}
+    {:div,
+     [
+       {:div, header_logo(logo_link(user)), class: "logo"},
+       {:div, header_toolbar(), class: "toolbox"}
+     ], class: "navbar"}
   end
 
   defp header_logo(link) do
@@ -59,6 +74,18 @@ defmodule MjwWeb.CommonLayout do
        {:img, nil, src: ~p"/images/mjw_logo.png", alt: "Mails Just Work"},
        {:h2, gettext("Mails Just Work")}
      ], href: link}
+  end
+
+  defp header_toolbar() do
+    [
+      {:a,
+       [
+         "\u{1F4DD}",
+         CustomAction.stash("action", "compose"),
+         CustomAction.post(~p"/common")
+       ], class: "button"},
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
   end
 
   defp logo_link(nil), do: ~p"/landing"
