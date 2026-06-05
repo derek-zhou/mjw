@@ -10,7 +10,7 @@ defmodule MjwWeb.PageController do
   def index(conn, _params) do
     case Map.fetch(get_session(conn), :user) do
       :error -> redirect(conn, to: ~p"/landing")
-      {:ok, %User{id: 0}} -> redirect(conn, to: ~p"/bridge")
+      {:ok, %User{id: 1}} -> redirect(conn, to: ~p"/bridge")
       {:ok, %User{id: user_id}} -> redirect(conn, to: ~p"/conversation/#{user_id}")
     end
   end

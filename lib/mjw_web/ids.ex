@@ -13,13 +13,18 @@ defmodule MjwWeb.Ids do
   def inner_content, do: "inner-content"
 
   def page_footer, do: "page-footer"
-  # end of common layout
 
+  def header_toolbar, do: "header_toolbar"
+
+  # used in compose and config
   def dialog_container, do: "dialog-container"
 
+  # used in landing
   def landing_container, do: "landing-container"
 
   # used in compose
+  def mail_editor, do: "mail-editor"
+
   def preview_text, do: "preview-text"
 
   def message_header, do: "message-header"

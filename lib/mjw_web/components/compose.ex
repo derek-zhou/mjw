@@ -7,10 +7,14 @@ defmodule MjwWeb.Components.Compose do
   alias Mjw.Messages.Message
 
   def edit_page(message, user, target) do
-    [
-      message_header(message, user, target),
-      edit_form(message)
-    ]
+    CustomContainer.shadow(
+      Ids.mail_editor(),
+      [~p"/css/preflight.css", ~p"/css/dialog.css"],
+      [
+        message_header(message, user, target),
+        edit_form(message)
+      ]
+    )
   end
 
   def preview_page(message, user, target, html) do
@@ -24,8 +28,11 @@ defmodule MjwWeb.Components.Compose do
   defp edit_form(%Message{} = message) do
     {:form,
      [
-       {:input, nil,
-        type: "text", name: "subject", placeholder: gettext("Subject"), value: message.subject},
+       {:label,
+        [
+          gettext("Subject"),
+          {:input, nil, type: "text", name: "subject", value: message.subject}
+        ]},
        CustomInput.textarea("body", message.body,
          class: "editor",
          placeholder: gettext("Markdown syntax supported")
@@ -52,24 +59,50 @@ defmodule MjwWeb.Components.Compose do
     CustomContainer.splice(
       Ids.message_header(),
       [
-        {:div,
-         [
-           gettext("Draft created: "),
-           date_string(message.inserted_at),
-           " ",
-           gettext("Draft last saved: "),
-           date_string(message.updated_at)
-         ], class: "message-dates"},
-        {:div,
-         [
-           gettext("From: "),
-           user_string(user),
-           " ",
-           gettext("To: "),
-           user_string(target)
-         ], class: "message-address"}
+        message_dates(message.inserted_at, message.updated_at),
+        message_parties(user, target)
       ]
     )
+  end
+
+  defp message_dates(nil, _) do
+    {:div, gettext("Draft not saved"), class: "message-meta"}
+  end
+
+  defp message_dates(created, saved) do
+    {:div,
+     [
+       gettext("Draft created: "),
+       {:span, date_string(created), class: "meta-data"},
+       " ",
+       gettext("Draft last saved: "),
+       {:span, date_string(saved), class: "meta-data"}
+     ], class: "message-meta"}
+  end
+
+  defp message_parties(nil, to) do
+    {:div,
+     [
+       gettext("To: "),
+       {:span, user_string(to), class: "meta-data"}
+     ], class: "message-meta"}
+
+    {:div, gettext("Draft not saved"), class: "message-meta"}
+  end
+
+  defp message_parties(%User{id: 1}, nil) do
+    {:div, gettext("To remote address"), class: "message-meta"}
+  end
+
+  defp message_parties(from, to) do
+    {:div,
+     [
+       gettext("From: "),
+       {:span, user_string(from), class: "meta-data"},
+       " ",
+       gettext("To: "),
+       {:span, user_string(to), class: "meta-data"}
+     ], class: "message-meta"}
   end
 
   defp preview_toolbar() do
@@ -83,7 +116,7 @@ defmodule MjwWeb.Components.Compose do
   defp editor_toolbar() do
     {:div,
      [
-       {:a, preview_button(), class: "button"},
+       {:a, preview_button(), class: "button submit"},
        {:a, delete_button(), class: "button reset"}
      ], class: "toolbar"}
   end
@@ -120,11 +153,9 @@ defmodule MjwWeb.Components.Compose do
     ]
   end
 
-  defp user_string(nil), do: gettext("unknown")
   defp user_string(%User{name: nil}), do: gettext("annonymous")
   defp user_string(%User{name: ""}), do: gettext("annonymous")
   defp user_string(%User{name: name}), do: name
 
-  defp date_string(nil), do: gettext("future")
   defp date_string(date), do: NaiveDateTime.to_string(date)
 end

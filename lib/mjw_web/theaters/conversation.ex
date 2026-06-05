@@ -17,13 +17,13 @@ defmodule MjwWeb.Conversation do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, Bridge, Compose}
+  alias MjwWeb.{Ids, Bridge, Compose, SuperCompose}
   alias MjwWeb.Conversation.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Conversation}
   alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
-  alias Multiplex.Html
+  alias Multiplex.{Html, CustomAction}
 
   require Logger
 
@@ -123,17 +123,37 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def dispatch(%{"action" => "compose"}, _flashes, %TheaterState{peer: peer}) do
-    m = %Message{user_id: peer.id}
-
-    case Compose.boot(m) do
+  def dispatch(
+        %{"action" => "compose"},
+        %SeatState{user: %User{id: 1}},
+        %TheaterState{peer: %User{id: user_id}}
+      ) do
+    case SuperCompose.boot(%Message{user_id: user_id}) do
       {:ok, path} -> {:redirect, path}
       {:error, reason} -> {:error, reason}
     end
   end
 
   @impl true
-  def dispatch(%{"action" => "reply", "target" => str}, _flashes, _assigns) do
+  def dispatch(
+        %{"action" => "compose"},
+        _flashes,
+        %TheaterState{peer: %User{id: user_id}}
+      ) do
+    case Compose.boot(%Message{user_id: user_id}) do
+      {:ok, path} -> {:redirect, path}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @impl true
+  def dispatch(
+        %{"action" => "reply", "target" => str},
+        %SeatState{user: %User{id: user_id}},
+        _assigns
+      ) do
+    composer = if user_id == 1, do: SuperCompose, else: Compose
+
     case Integer.parse(str) do
       {id, ""} ->
         case Messages.get_message(id) do
@@ -143,7 +163,7 @@ defmodule MjwWeb.Conversation do
           message ->
             m = Messages.reply_message(message)
 
-            case Compose.boot(m) do
+            case composer.boot(m) do
               {:ok, path} -> {:redirect, path}
               {:error, reason} -> {:error, reason}
             end
@@ -155,7 +175,13 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def dispatch(%{"action" => "edit", "target" => str}, _flashes, _assigns) do
+  def dispatch(
+        %{"action" => "edit", "target" => str},
+        %SeatState{user: %User{id: user_id}},
+        _assigns
+      ) do
+    composer = if user_id == 1, do: SuperCompose, else: Compose
+
     case Integer.parse(str) do
       {id, ""} ->
         case Messages.get_message(id) do
@@ -163,7 +189,7 @@ defmodule MjwWeb.Conversation do
             {:error, :bad_request}
 
           message ->
-            case Compose.boot(message) do
+            case composer.boot(message) do
               {:ok, path} -> {:redirect, path}
               {:error, reason} -> {:error, reason}
             end
@@ -226,9 +252,18 @@ defmodule MjwWeb.Conversation do
       "_title" => conversation_title(user, peer),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
+      Ids.header_toolbar() => header_toolbar(peer.id),
       Ids.inner_content() =>
         Conversation.conversation_page(peer, user, tree, messages, cursor, html)
     }
+  end
+
+  defp header_toolbar(id) do
+    [
+      {:a, ["\u{1F4DD}", CustomAction.get(~p"/conversation/#{id}?action=compose")],
+       class: "button"},
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
   end
 
   defp conversation_title(%User{id: 1}, %User{name: name}) do

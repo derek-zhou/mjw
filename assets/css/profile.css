@@ -33,8 +33,10 @@ a:focus, a:hover {
     color: rgb(0 0 0);
 }
 .toolbox {
+    display: flex;
+    flex-direction: row;
     flex-grow: 1;
-    text-align: right;
+    justify-content: right;
 }
 .button {
     display: inline-block;

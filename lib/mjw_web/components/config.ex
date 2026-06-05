@@ -6,12 +6,12 @@ defmodule MjwWeb.Components.Config do
   alias Mjw.Accounts.User
 
   def config_page(user) do
-    {:div,
-     CustomContainer.shadow(
-       Ids.dialog_container(),
-       [~p"/css/preflight.css", ~p"/css/dialog.css"],
-       config_dialog(user)
-     ), class: "content-text"}
+    CustomContainer.shadow(
+      Ids.dialog_container(),
+      [~p"/css/preflight.css", ~p"/css/dialog.css"],
+      config_dialog(user),
+      class: "content-text"
+    )
   end
 
   defp config_dialog(user) do

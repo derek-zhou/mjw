@@ -5,7 +5,7 @@ defmodule MjwWeb.CommonLayout do
 
   use MjwWeb, :scene
 
-  alias Multiplex.{Html, Scene, CustomContainer, CustomAction}
+  alias Multiplex.{Html, Scene, CustomContainer}
   alias MjwWeb.{Ids, Compose}
   alias Mjw.Messages.Message
   alias Mjw.Accounts.User
@@ -64,7 +64,7 @@ defmodule MjwWeb.CommonLayout do
     {:div,
      [
        {:div, header_logo(logo_link(user)), class: "logo"},
-       {:div, header_toolbar(), class: "toolbox"}
+       CustomContainer.splice(Ids.header_toolbar(), [], class: "toolbox")
      ], class: "navbar"}
   end
 
@@ -74,18 +74,6 @@ defmodule MjwWeb.CommonLayout do
        {:img, nil, src: ~p"/images/mjw_logo.png", alt: "Mails Just Work"},
        {:h2, gettext("Mails Just Work")}
      ], href: link}
-  end
-
-  defp header_toolbar() do
-    [
-      {:a,
-       [
-         "\u{1F4DD}",
-         CustomAction.stash("action", "compose"),
-         CustomAction.post(~p"/common")
-       ], class: "button"},
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
-    ]
   end
 
   defp logo_link(nil), do: ~p"/landing"

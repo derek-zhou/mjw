@@ -46,6 +46,12 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
+  def init_flashes(_theater, _params, %{user: %User{id: 1}}, _seats, _token) do
+    # super user should not use this page
+    {:error, :unauthorized}
+  end
+
+  @impl true
   def init_flashes(
         %TheaterState{message: message},
         _params,
@@ -235,6 +241,7 @@ defmodule MjwWeb.Compose do
       "_title" => title(mode),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
+      Ids.header_toolbar() => {:a, "\u{1F527}", href: ~p"/config", class: "button"},
       Ids.inner_content() => page_content(mode, message, user, target, html)
     }
   end

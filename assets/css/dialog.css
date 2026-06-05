@@ -55,7 +55,6 @@ form {
     gap: 0.5rem;
 }
 form label {
-    margin-bottom: 0.5rem;
     width: 100%;
     display: flex;
     line-height: 1.625;
@@ -73,7 +72,6 @@ form input[type="text"] {
     padding-right: 0.25rem;
     line-height: 1.625;
     margin-bottom: 0px;
-    margin-right: 0.25rem;
     flex-grow: 1;
 }
 form input[type="email"] {
@@ -84,7 +82,6 @@ form input[type="email"] {
     padding-right: 0.25rem;
     line-height: 1.625;
     margin-bottom: 0px;
-    margin-right: 0.25rem;
     flex-grow: 1;
 }
 form input[type="password"] {
@@ -95,7 +92,6 @@ form input[type="password"] {
     padding-right: 0.25rem;
     line-height: 1.625;
     margin-bottom: 0px;
-    margin-right: 0.25rem;
     flex-grow: 1;
 }
 form .button[type="reset"] {
@@ -117,6 +113,17 @@ form .button.submit {
 form .button.wait {
     background-color: rgb(217 119 6);
     color: rgb(255 255 255);
+}
+form textarea.editor {
+    width: 100%;
+    border-radius: 0.25rem;
+    border-width: 1px;
+    border-color: rgb(75 85 99);
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    height: 6rem;
+    margin-bottom: 0px;
+    box-sizing: border-box;
 }
 .toolbar {
     width: 100%;

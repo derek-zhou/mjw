@@ -18,12 +18,13 @@ defmodule MjwWeb.Bridge do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, Compose, Conversation}
+  alias MjwWeb.{Ids, SuperCompose, Conversation}
   alias MjwWeb.Bridge.{TheaterState, ConversationState}
   alias MjwWeb.Components.{App, Bridge}
   alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
+  alias Multiplex.CustomAction
   require Logger
 
   @impl true
@@ -76,15 +77,8 @@ defmodule MjwWeb.Bridge do
   end
 
   @impl true
-  def handle_post(%{"action" => "edit"}, flashes, assigns, _token) do
-    {flashes, assigns}
-  end
-
-  @impl true
   def dispatch(%{"action" => "compose"}, _flashes, _assigns) do
-    m = %Message{}
-
-    case Compose.boot(m) do
+    case SuperCompose.boot(%Message{}) do
       {:ok, path} -> {:redirect, path}
       {:error, reason} -> {:error, reason}
     end
@@ -107,8 +101,16 @@ defmodule MjwWeb.Bridge do
       "_title" => gettext("The Bridge"),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
+      Ids.header_toolbar() => header_toolbar(),
       Ids.inner_content() => Bridge.bridge_page(sorted)
     }
+  end
+
+  defp header_toolbar() do
+    [
+      {:a, ["\u{1F4DD}", CustomAction.get(~p"/bridge?action=compose")], class: "button"},
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
   end
 
   @doc """
