@@ -67,6 +67,8 @@ defmodule MjwWeb do
 
       def kind(), do: Theater
       def previous(), do: MjwWeb.CommonLayout
+      def supervisor(), do: MjwWeb.TheaterSupervisor
+      def registry(), do: MjwWeb.Theaters
       def cleanup(_assigns), do: :terminate
       def handle_exit(_pid, _reason, assigns), do: assigns
       def timeout(_assigns), do: @theater_timeout
@@ -76,12 +78,11 @@ defmodule MjwWeb do
       def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
       def boot(_arg), do: {:error, :bad_request}
       def start(_path_info, _session, _token), do: {:error, :not_found}
-      def init_flashes(_assigns, _params, _session, _token), do: {:ok, nil}
-      def supervisor(), do: MjwWeb.TheaterSupervisor
-      def registry(), do: MjwWeb.Theaters
+      def init(_arg), do: {:error, :not_found}
+      def init_flashes(_assigns, _params, _session, _seats, _token), do: {:ok, nil}
+      def render(_assigns), do: raise("render of the dummy theater should not be invoked")
 
       defoverridable Theater
-      defp upload_dir(), do: Path.join([:code.priv_dir(:mjw), "static", "uploads"])
     end
   end
 

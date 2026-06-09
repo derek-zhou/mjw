@@ -32,7 +32,7 @@ defmodule MjwWeb.SuperCompose do
   @impl true
   def boot(message) do
     key = :crypto.strong_rand_bytes(Defaults.remember_key_length())
-    path = ~p"/super_compose/#{Base.url_encode64(key)}"
+    path = ~p"/compose/#{Base.url_encode64(key)}"
 
     case Theater.start(__MODULE__, path, message) do
       {:ok, _pid} -> {:ok, path}

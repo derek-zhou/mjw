@@ -27,14 +27,13 @@ defmodule MjwWeb.Router do
 
   scope "/", MjwWeb do
     alias Multiplex.Controller, as: Multiplex
-    alias MjwWeb.{CommonLayout, Bridge, Conversation, Compose, SuperCompose, Landing, Config}
+    alias MjwWeb.{CommonLayout, Bridge, Conversation, Dummy, Landing, Config}
 
     pipe_through [:browser, :validate_theater]
     match :*, "/common", Multiplex, CommonLayout, alias: false
     match :*, "/landing", Multiplex, Landing, alias: false
     match :*, "/config", Multiplex, Config, alias: false
-    match :*, "/compose/:handle", Multiplex, Compose, alias: false
-    match :*, "/super_compose/:handle", Multiplex, SuperCompose, alias: false
+    match :*, "/compose/:handle", Multiplex, Dummy, alias: false
     match :*, "/bridge", Multiplex, Bridge, alias: false
     match :*, "/conversation/:user_id", Multiplex, Conversation, alias: false
   end
