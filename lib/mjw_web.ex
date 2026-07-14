@@ -79,7 +79,7 @@ defmodule MjwWeb do
       def boot(_arg), do: {:error, :bad_request}
       def start(_path_info, _session, _token), do: {:error, :not_found}
       def init(_arg), do: {:error, :not_found}
-      def init_flashes(_assigns, _params, _session, _seats, _token), do: {:ok, nil}
+      def init_flashes(_assigns, _params, _session, _token), do: {:ok, nil}
       def render(_assigns), do: raise("render of the dummy theater should not be invoked")
 
       defoverridable Theater

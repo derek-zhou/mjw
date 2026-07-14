@@ -16,20 +16,12 @@ defmodule MjwWeb.Router do
   end
 
   scope "/", MjwWeb do
+    alias Multiplex.Controller, as: Multiplex
+    alias MjwWeb.{CommonLayout, Bridge, Conversation, Dummy, Landing, Config}
     pipe_through [:browser]
 
     get "/", PageController, :index
-    # from cross site post, let user confirm
-    # there is no CSRF protection here, in this scope, so don't do meaningful POST
-    options "/", PageController, :preflight
-    post "/", PageController, :post
-  end
 
-  scope "/", MjwWeb do
-    alias Multiplex.Controller, as: Multiplex
-    alias MjwWeb.{CommonLayout, Bridge, Conversation, Dummy, Landing, Config}
-
-    pipe_through [:browser, :validate_theater]
     match :*, "/common", Multiplex, CommonLayout, alias: false
     match :*, "/landing", Multiplex, Landing, alias: false
     match :*, "/config", Multiplex, Config, alias: false
@@ -40,6 +32,9 @@ defmodule MjwWeb.Router do
 
   scope "/api", MjwWeb do
     pipe_through :api
+
+    options "/", PageController, :preflight
+    post "/", PageController, :post
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

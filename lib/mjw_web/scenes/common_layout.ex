@@ -6,8 +6,9 @@ defmodule MjwWeb.CommonLayout do
   use MjwWeb, :scene
 
   alias Multiplex.{Html, Scene, CustomContainer}
-  alias MjwWeb.{Ids, Compose}
+  alias MjwWeb.{Ids, Compose, SuperCompose}
   alias Mjw.Messages.Message
+  alias Mjw.Accounts
   alias Mjw.Accounts.User
 
   defstruct template: nil,
@@ -19,14 +20,42 @@ defmodule MjwWeb.CommonLayout do
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
-    m = %Message{}
+  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: %User{id: 1}}) do
+    %Message{} |> SuperCompose.boot() |> maybe_redirect()
+  end
 
-    case Compose.boot(m) do
-      {:ok, path} -> {:redirect, path}
-      {:error, reason} -> {:error, reason}
+  @impl true
+  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: _user}) do
+    %Message{} |> Compose.boot() |> maybe_redirect()
+  end
+
+  @impl true
+  def handle_post(%{"action" => "compose"}, _path_info, token, _session) do
+    m = %Message{}
+    user = Accounts.create_user!()
+    Accounts.update(token, user: user)
+
+    if user.id == 1 do
+      m |> SuperCompose.boot() |> maybe_redirect()
+    else
+      m |> SuperCompose.boot() |> maybe_redirect()
     end
   end
+
+  @impl true
+  def handle_post(%{"action" => "config"}, _path_info, _token, %{user: _user}) do
+    {:redirect, ~p"/config"}
+  end
+
+  @impl true
+  def handle_post(%{"action" => "config"}, _path_info, token, _session) do
+    user = Accounts.create_user!()
+    Accounts.update(token, user: user)
+    {:redirect, ~p"/config"}
+  end
+
+  defp maybe_redirect({:ok, path}), do: {:redirect, path}
+  defp maybe_redirect(error), do: error
 
   @impl true
   def render(assigns) do

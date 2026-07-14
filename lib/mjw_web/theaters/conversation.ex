@@ -60,7 +60,6 @@ defmodule MjwWeb.Conversation do
         %TheaterState{messages: messages},
         params,
         %{user: %User{id: 1} = user},
-        _seats,
         _token
       ) do
     cursor = params |> Map.get("cursor", "") |> try_parse_integer(0)
@@ -72,7 +71,6 @@ defmodule MjwWeb.Conversation do
         %TheaterState{messages: messages, peer: %User{id: c_id}},
         params,
         %{user: %User{id: c_id} = user},
-        _seats,
         _token
       ) do
     cursor = params |> Map.get("cursor", "") |> try_parse_integer(0)
@@ -80,7 +78,7 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def init_flashes(_theater, _params, _session, _seats, _token), do: {:error, :unauthorized}
+  def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
   def handle_info(

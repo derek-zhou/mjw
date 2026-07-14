@@ -42,34 +42,27 @@ defmodule MjwWeb.Compose do
 
   @impl true
   def init(message) do
-    {:ok, %TheaterState{message: message, target_user: Accounts.get_user(1)}}
-  end
-
-  @impl true
-  def init_flashes(_theater, _params, %{user: %User{id: 1}}, _seats, _token) do
-    # super user should not use this page
-    {:error, :unauthorized}
+    case Accounts.get_user(1) do
+      nil -> {:error, :forbidden}
+      user -> {:ok, %TheaterState{message: message, target_user: user}}
+    end
   end
 
   @impl true
   def init_flashes(
         %TheaterState{message: message},
         _params,
-        session,
-        0,
+        %{user: user},
         _token
       ) do
-    # only allow one seat, first come first serve
-    flashes = %SeatState{user: session[:user]}
-
     case init_mode(message) do
-      :edit -> {:ok, flashes}
-      :preview -> {:ok, preview_mode(flashes, message)}
+      :edit -> {:ok, %SeatState{user: user}}
+      :preview -> {:ok, preview_mode(%SeatState{user: user}, message)}
     end
   end
 
   @impl true
-  def init_flashes(_theater, _params, _session, _seats, _token), do: {:error, :unauthorized}
+  def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
   def timeout(%TheaterState{status: :open}), do: @theater_timeout
@@ -77,17 +70,12 @@ defmodule MjwWeb.Compose do
   @impl true
   def timeout(_), do: @idle_timeout
 
-  @impl true
-  def dispatch(_params, %SeatState{user: %User{id: 1}}, %TheaterState{status: :closed}) do
-    {:redirect, ~p"/bridge"}
-  end
+  defp maybe_redirect({:ok, path}), do: {:redirect, path}
+  defp maybe_redirect(ret), do: ret
 
   @impl true
   def dispatch(_params, %SeatState{user: %User{id: user_id}}, %TheaterState{status: :closed}) do
-    case Conversation.boot(user_id) do
-      {:ok, path} -> {:redirect, path}
-      error -> error
-    end
+    user_id |> Conversation.boot() |> maybe_redirect()
   end
 
   @impl true
@@ -102,13 +90,11 @@ defmodule MjwWeb.Compose do
         },
         flashes,
         %TheaterState{message: message} = assigns,
-        token
+        _token
       ) do
-    with {:ok, state} <- do_create_user({flashes, assigns}, token),
-         {:ok, {flashes, assigns}} <- do_save(state, subject, body) do
-      {preview_mode(flashes, message), assigns}
-    else
-      {:error, state} -> state
+    case do_save(flashes, assigns, subject, body) do
+      {:ok, flashes, assigns} -> {preview_mode(flashes, message), assigns}
+      {:error, flashes, assigns} -> {flashes, assigns}
     end
   end
 
@@ -126,15 +112,16 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
-  def handle_post(%{"action" => "delete"}, flashes, assigns, token) do
-    with {:ok, state} <- do_create_user({flashes, assigns}, token),
-         {:ok, {flashes, assigns}} <- do_delete(state) do
-      {
-        %{flashes | flash_info: gettext("Draft deleted")},
-        %{assigns | status: :closed}
-      }
-    else
-      {:error, state} -> state
+  def handle_post(%{"action" => "delete"}, flashes, assigns, _token) do
+    case do_delete(flashes, assigns) do
+      {:ok, flashes, assigns} ->
+        {
+          %{flashes | flash_info: gettext("Draft deleted")},
+          %{assigns | status: :closed}
+        }
+
+      {:error, flashes, assigns} ->
+        {flashes, assigns}
     end
   end
 
@@ -144,16 +131,15 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
-  def handle_post(%{"action" => "post"}, flashes, assigns, token) do
-    with {:ok, state} <- do_create_user({flashes, assigns}, token),
-         {:ok, state} <- do_save(state),
-         {:ok, {flashes, assigns}} <- do_post(state) do
+  def handle_post(%{"action" => "post"}, flashes, assigns, _token) do
+    with {:ok, flashes, assigns} <- do_save(flashes, assigns),
+         {:ok, flashes, assigns} <- do_post(flashes, assigns) do
       {
         %{flashes | flash_info: gettext("Message sent")},
         %{assigns | status: :closed}
       }
     else
-      {:error, state} -> state
+      {:error, flashes, assigns} -> {flashes, assigns}
     end
   end
 
@@ -167,64 +153,61 @@ defmodule MjwWeb.Compose do
     end
   end
 
-  defp do_create_user({%SeatState{user: nil} = flashes, assigns}, token) do
-    user = Accounts.create_user!()
-    Accounts.update(token, user: user)
-    {:ok, {%{flashes | user: user}, assigns}}
-  end
-
-  defp do_create_user(state, _token), do: {:ok, state}
-
-  defp do_post({%SeatState{} = flashes, %TheaterState{} = assigns}) do
-    assigns.message
-    |> Messages.post_message(flashes.user)
-    |> handle_message_error(flashes, assigns)
-  end
-
-  defp do_save({%SeatState{} = flashes, %TheaterState{message: %Message{id: nil}} = assigns}) do
-    assigns.message
-    |> Messages.create_draft(flashes.user)
-    |> handle_message_error(flashes, assigns)
-  end
-
-  defp do_save({flashes, assigns}), do: {:ok, {flashes, assigns}}
-
-  defp do_save(
-         {%SeatState{} = flashes, %TheaterState{message: %Message{id: nil}} = assigns},
-         subject,
-         body
-       ) do
-    %{assigns.message | subject: subject, body: body}
-    |> Messages.create_draft(flashes.user)
+  defp do_post(%SeatState{user: user} = flashes, %TheaterState{message: message} = assigns) do
+    message
+    |> Messages.post_message(user)
     |> handle_message_error(flashes, assigns)
   end
 
   defp do_save(
-         {%SeatState{} = flashes, %TheaterState{} = assigns},
-         subject,
-         body
+         %SeatState{user: user} = flashes,
+         %TheaterState{message: %Message{id: nil} = message} = assigns
        ) do
-    assigns.message
-    |> Messages.update_draft(%{subject: subject, body: body}, flashes.user)
+    message
+    |> Messages.create_draft(user)
     |> handle_message_error(flashes, assigns)
   end
 
-  defp do_delete({%SeatState{} = flashes, %TheaterState{} = assigns}) do
-    assigns.message
-    |> Messages.delete_draft(flashes.user)
+  defp do_save(flashes, assigns), do: {:ok, flashes, assigns}
+
+  defp do_save(
+         %SeatState{user: user} = flashes,
+         %TheaterState{message: %Message{id: nil} = message} = assigns,
+         subject,
+         body
+       ) do
+    %{message | subject: subject, body: body}
+    |> Messages.create_draft(user)
+    |> handle_message_error(flashes, assigns)
+  end
+
+  defp do_save(
+         %SeatState{user: user} = flashes,
+         %TheaterState{message: message} = assigns,
+         subject,
+         body
+       ) do
+    message
+    |> Messages.update_draft(%{subject: subject, body: body}, user)
+    |> handle_message_error(flashes, assigns)
+  end
+
+  defp do_delete(%SeatState{user: user} = flashes, %TheaterState{message: message} = assigns) do
+    message
+    |> Messages.delete_draft(user)
     |> handle_message_error(flashes, assigns)
   end
 
   defp handle_message_error({:ok, message}, flashes, assigns) do
-    {:ok, {flashes, %{assigns | message: message}}}
+    {:ok, flashes, %{assigns | message: message}}
   end
 
   defp handle_message_error({:error, :forbidden}, flashes, assigns) do
-    {:error, {%{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}}
+    {:error, %{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}
   end
 
   defp handle_message_error({:error, reason}, flashes, assigns) do
-    {:error, {%{flashes | flash_error: inspect(reason)}, assigns}}
+    {:error, %{flashes | flash_error: inspect(reason)}, assigns}
   end
 
   @impl true

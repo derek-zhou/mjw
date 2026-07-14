@@ -43,10 +43,10 @@ defmodule MjwWeb.Bridge do
   end
 
   @impl true
-  def init_flashes(_theater, _params, %{user: %User{id: 1}}, _seats, _token), do: {:ok, nil}
+  def init_flashes(_theater, _params, %{user: %User{id: 1}}, _token), do: {:ok, nil}
 
   @impl true
-  def init_flashes(_theater, _params, _session, _seats, _token), do: {:error, :unauthorized}
+  def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
   def cleanup(_assigns), do: :hibernate

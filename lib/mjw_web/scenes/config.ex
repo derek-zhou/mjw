@@ -18,9 +18,12 @@ defmodule MjwWeb.Config do
   def previous(), do: MjwWeb.CommonLayout
 
   @impl true
-  def handle_load(_params, _path_info, _token, session) do
-    {:ok, %__MODULE__{user: session[:user]}}
+  def handle_load(_params, _path_info, _token, %{user: user}) do
+    {:ok, %__MODULE__{user: user}}
   end
+
+  @impl true
+  def handle_load(_params, _path_info, _token, _session), do: {:error, :unauthorized}
 
   @impl true
   def handle_post(
@@ -30,16 +33,6 @@ defmodule MjwWeb.Config do
         %{user: user}
       ) do
     update_user(token, user, name, fed_mail)
-  end
-
-  @impl true
-  def handle_post(
-        %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
-        _path_info,
-        token,
-        _session
-      ) do
-    update_user(token, Accounts.create_user!(), name, fed_mail)
   end
 
   defp homepage(%User{id: 1}), do: ~p"/bridge"

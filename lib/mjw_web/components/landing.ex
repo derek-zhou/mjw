@@ -76,7 +76,12 @@ defmodule MjwWeb.Components.Landing do
        ]},
       {:h4,
        [
-         {:a, gettext("Host and tell me"), href: ~p"/config"},
+         {:a,
+          [
+            gettext("Host and tell me"),
+            CustomAction.stash("action", "config"),
+            CustomAction.post(~p"/common")
+          ]},
          gettext(" your own FedMail instance!")
        ]},
       {:h4,

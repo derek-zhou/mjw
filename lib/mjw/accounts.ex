@@ -13,6 +13,7 @@ defmodule Mjw.Accounts do
   @behaviour Multiplex.Session
   @ets_sessions Mjw.Accounts.Sessions
   @background_delay 3600
+  @token_length 96
 
   defstruct stack: [], queue: []
 
@@ -68,6 +69,7 @@ defmodule Mjw.Accounts do
       Logger.info("Accounts: #{count} expired sessions in db deleted")
     end
 
+    Process.send_after(self(), :house_keeping, @background_delay * 1000)
     {:noreply, %{state | stack: [], queue: stack}}
   end
 
@@ -77,16 +79,10 @@ defmodule Mjw.Accounts do
   end
 
   @impl true
-  def is_worthy?(token) do
-    case ETS.member(@ets_sessions, token) do
-      true ->
-        # add to the queue for future clean up
-        GenServer.cast(__MODULE__, {:enqueue, token})
-        true
-
-      false ->
-        false
-    end
+  def new_token() do
+    token = :crypto.strong_rand_bytes(@token_length)
+    GenServer.cast(__MODULE__, {:enqueue, token})
+    token
   end
 
   @impl true
