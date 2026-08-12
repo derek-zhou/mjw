@@ -30,28 +30,15 @@ defmodule MjwWeb.CommonLayout do
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, token, _session) do
-    m = %Message{}
-    user = Accounts.create_user!()
-    Accounts.update(token, user: user)
+  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
+    case Accounts.get_user(1) do
+      nil ->
+        {:error, :forbidden}
 
-    if user.id == 1 do
-      m |> SuperCompose.boot() |> maybe_redirect()
-    else
-      m |> SuperCompose.boot() |> maybe_redirect()
+      _user ->
+        _user = Accounts.create_user!()
+        %Message{} |> Compose.boot() |> maybe_redirect()
     end
-  end
-
-  @impl true
-  def handle_post(%{"action" => "config"}, _path_info, _token, %{user: _user}) do
-    {:redirect, ~p"/config"}
-  end
-
-  @impl true
-  def handle_post(%{"action" => "config"}, _path_info, token, _session) do
-    user = Accounts.create_user!()
-    Accounts.update(token, user: user)
-    {:redirect, ~p"/config"}
   end
 
   defp maybe_redirect({:ok, path}), do: {:redirect, path}

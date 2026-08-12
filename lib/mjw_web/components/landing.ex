@@ -42,8 +42,8 @@ defmodule MjwWeb.Components.Landing do
       {:ul,
        [
          {:li, gettext("You don't need anything else to have a conversation with me.")},
-         {:li, gettext("You need to host your own FedMail instance so others can write to you.")},
-         {:li, gettext("If you have your own FedMail instance, you will own all your data.")}
+         {:li, gettext("You need to host your own instance so others can write to you.")},
+         {:li, gettext("If you have your own instance, you will also own all your data.")}
        ]}
     ]
   end
@@ -56,7 +56,7 @@ defmodule MjwWeb.Components.Landing do
          {:li, gettext("Sending attachments. Send links instead.")},
          {:li, gettext("Writing to multiple recipients. Write to them seperately.")},
          {:li, gettext("Composing arbitrary HTML mail. Limited Markdown formating only.")},
-         {:li, gettext("Automatic mail handling. Don't be or hire a robot!")}
+         {:li, gettext("Automatic mail handling via API. Don't be a robot!")}
        ]}
     ]
   end
@@ -76,13 +76,8 @@ defmodule MjwWeb.Components.Landing do
        ]},
       {:h4,
        [
-         {:a,
-          [
-            gettext("Host and tell me"),
-            CustomAction.stash("action", "config"),
-            CustomAction.post(~p"/common")
-          ]},
-         gettext(" your own FedMail instance!")
+         {:a, gettext("Config"), href: ~p"/config"},
+         gettext(" your profile here!")
        ]},
       {:h4,
        [

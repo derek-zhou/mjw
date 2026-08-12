@@ -9,6 +9,7 @@ defmodule MjwWeb.Router do
     plug :fetch_cookies
     plug :set_locale, supported_locales: Gettext.known_locales(MjwWeb.Gettext)
     plug :make_session, session_storage: Mjw.Accounts
+    plug :validate_theater
   end
 
   pipeline :api do

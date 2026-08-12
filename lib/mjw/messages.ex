@@ -112,28 +112,35 @@ defmodule Mjw.Messages do
   """
   def create_draft(%Message{} = m, %User{id: 1}) do
     ref = get_ref(m.refer, nil)
+    ref_id = ref && ref.id
     user_id = m.user_id || (ref && ref.user_id)
+    user = user_id && Accounts.get_user(user_id)
 
-    m
-    |> Message.changeset(%{
-      user_id: user_id,
-      refer: ref && ref.id,
-      type: @local_from_me,
-      status: @draft
-    })
-    |> Repo.insert(returning: true)
-    |> notify()
+    cond do
+      user_id == nil -> new_draft(m, @remote_from_me, ref_id, nil)
+      user == nil -> new_draft(m, @remote_from_me, ref_id, nil)
+      user.fed_mail == nil -> new_draft(m, @local_from_me, ref_id, user_id)
+      true -> new_draft(m, @remote_from_me, ref_id, user_id)
+    end
   end
 
   def create_draft(%Message{} = m, %User{id: user_id}) do
     # sanitize ref
     ref = get_ref(m.refer, user_id)
+    ref_id = ref && ref.id
 
+    cond do
+      m.external_id == nil -> new_draft(m, @local_from_peer, ref_id, user_id)
+      true -> new_draft(m, @remote_from_peer, ref_id, user_id)
+    end
+  end
+
+  defp new_draft(m, type, ref_id, user_id) do
     m
     |> Message.changeset(%{
+      type: type,
       user_id: user_id,
-      refer: ref && ref.id,
-      type: if(m.external_id, do: @remote_from_peer, else: @local_from_peer),
+      refer: ref_id,
       status: @draft
     })
     |> Repo.insert(returning: true)
@@ -220,25 +227,14 @@ defmodule Mjw.Messages do
   @doc ~S"""
   update a draft in the database
   """
-  def update_draft(%Message{type: @local_from_me, status: @draft} = m, changes, %User{id: 1}) do
+  def update_draft(%Message{status: @draft} = m, changes) do
     m
     |> Message.changeset(changes)
     |> Repo.update()
     |> notify()
   end
 
-  def update_draft(
-        %Message{type: @local_from_peer, status: @draft, user_id: user_id} = m,
-        changes,
-        %User{id: user_id}
-      ) do
-    m
-    |> Message.changeset(changes)
-    |> Repo.update()
-    |> notify()
-  end
-
-  def update_draft(_m, _changes, _user), do: {:error, :forbidden}
+  def update_draft(_m, _changes), do: {:error, :forbidden}
 
   @doc ~S"""
   if the message is unread to this user

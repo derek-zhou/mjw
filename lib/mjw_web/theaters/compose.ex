@@ -1,5 +1,6 @@
 defmodule MjwWeb.Compose.TheaterState do
   defstruct message: nil,
+            source_user: nil,
             target_user: nil,
             status: :open
 end
@@ -161,35 +162,48 @@ defmodule MjwWeb.Compose do
 
   defp do_save(
          %SeatState{user: user} = flashes,
-         %TheaterState{message: %Message{id: nil} = message} = assigns
+         %TheaterState{source_user: nil, message: %Message{id: nil} = message} = assigns
        ) do
     message
     |> Messages.create_draft(user)
-    |> handle_message_error(flashes, assigns)
+    |> handle_message_error(flashes, %{assigns | source_user: user})
   end
 
-  defp do_save(flashes, assigns), do: {:ok, flashes, assigns}
+  defp do_save(
+         %SeatState{user: %User{id: user_id}} = flashes,
+         %TheaterState{source_user: %User{id: user_id}} = assigns
+       ) do
+    {:ok, flashes, assigns}
+  end
+
+  defp do_save(flashes, assigns) do
+    {:error, %{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}
+  end
 
   defp do_save(
          %SeatState{user: user} = flashes,
-         %TheaterState{message: %Message{id: nil} = message} = assigns,
+         %TheaterState{source_user: nil, message: %Message{id: nil} = message} = assigns,
          subject,
          body
        ) do
     %{message | subject: subject, body: body}
     |> Messages.create_draft(user)
-    |> handle_message_error(flashes, assigns)
+    |> handle_message_error(flashes, %{assigns | source_user: user})
   end
 
   defp do_save(
-         %SeatState{user: user} = flashes,
-         %TheaterState{message: message} = assigns,
+         %SeatState{user: %User{id: user_id}} = flashes,
+         %TheaterState{source_user: %User{id: user_id}, message: message} = assigns,
          subject,
          body
        ) do
     message
-    |> Messages.update_draft(%{subject: subject, body: body}, user)
+    |> Messages.update_draft(%{subject: subject, body: body})
     |> handle_message_error(flashes, assigns)
+  end
+
+  defp do_save(flashes, assigns, _subject, _body) do
+    {:error, %{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}
   end
 
   defp do_delete(%SeatState{user: user} = flashes, %TheaterState{message: message} = assigns) do

@@ -184,13 +184,13 @@ defmodule MjwWeb.SuperCompose do
   end
 
   defp do_save(
-         %SeatState{user: user} = flashes,
+         flashes,
          %TheaterState{message: message} = assigns,
          subject,
          body
        ) do
     message
-    |> Messages.update_draft(%{subject: subject, body: body}, user)
+    |> Messages.update_draft(%{subject: subject, body: body})
     |> handle_message_error(flashes, assigns)
   end
 
