@@ -7,8 +7,9 @@ defmodule MjwWeb.CommonLayout do
 
   alias Multiplex.{Html, Scene, CustomContainer}
   alias MjwWeb.{Ids, Compose, SuperCompose}
+  alias MjwWeb.Components.App
   alias Mjw.Messages.Message
-  alias Mjw.Accounts
+  alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
 
   defstruct template: nil,
@@ -20,29 +21,156 @@ defmodule MjwWeb.CommonLayout do
   end
 
   @impl true
+  def handle_post(%{"action" => "compose", "conversation_id" => str}, _path_info, _token, %{
+        user: %User{id: 1}
+      }) do
+    case Integer.parse(str) do
+      {user_id, ""} ->
+        case SuperCompose.boot(%Message{user_id: user_id}) do
+          {:ok, path} -> {:redirect, path}
+          error -> error
+        end
+
+      _ ->
+        {:error, :bad_request}
+    end
+  end
+
+  @impl true
   def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: %User{id: 1}}) do
-    %Message{} |> SuperCompose.boot() |> maybe_redirect()
+    case SuperCompose.boot(%Message{}) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: _user}) do
-    %Message{} |> Compose.boot() |> maybe_redirect()
+  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: %User{id: user_id}}) do
+    case Compose.boot(%Message{user_id: user_id}) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, _session) do
+  def handle_post(%{"action" => "compose"}, _path_info, token, _session) do
     case Accounts.get_user(1) do
       nil ->
         {:error, :forbidden}
 
       _user ->
-        _user = Accounts.create_user!()
-        %Message{} |> Compose.boot() |> maybe_redirect()
+        user = Accounts.create_user!()
+        Accounts.update(token, user: user)
+
+        case Compose.boot(%Message{user_id: user.id}) do
+          {:ok, path} -> {:redirect, path}
+          error -> error
+        end
     end
   end
 
-  defp maybe_redirect({:ok, path}), do: {:redirect, path}
-  defp maybe_redirect(error), do: error
+  @impl true
+  def handle_post(
+        %{"action" => "reply", "target" => str},
+        _path_info,
+        _token,
+        %{user: %User{id: 1}}
+      ) do
+    case Integer.parse(str) do
+      {id, ""} ->
+        case Messages.get_message(id) do
+          nil ->
+            {:error, :bad_request}
+
+          message ->
+            case SuperCompose.boot(Messages.reply_message(message)) do
+              {:ok, path} -> {:redirect, path}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+
+      _ ->
+        {:error, :bad_request}
+    end
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "reply", "target" => str},
+        _path_info,
+        _token,
+        %{user: %User{id: user_id}}
+      ) do
+    case Integer.parse(str) do
+      {id, ""} ->
+        case Messages.get_message(id) do
+          nil ->
+            {:error, :bad_request}
+
+          %Message{user_id: ^user_id} = message ->
+            case Compose.boot(Messages.reply_message(message)) do
+              {:ok, path} -> {:redirect, path}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+
+      _ ->
+        {:error, :bad_request}
+    end
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "edit", "target" => str},
+        _path_info,
+        _token,
+        %{user: %User{id: 1}}
+      ) do
+    case Integer.parse(str) do
+      {id, ""} ->
+        case Messages.get_message(id) do
+          nil ->
+            {:error, :bad_request}
+
+          message ->
+            case SuperCompose.boot(message) do
+              {:ok, path} -> {:redirect, path}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+
+      _ ->
+        {:error, :bad_request}
+    end
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "edit", "target" => str},
+        _path_info,
+        _token,
+        %{user: %User{id: user_id}}
+      ) do
+    case Integer.parse(str) do
+      {id, ""} ->
+        case Messages.get_message(id) do
+          nil ->
+            {:error, :bad_request}
+
+          %Message{user_id: ^user_id} = message ->
+            case Compose.boot(message) do
+              {:ok, path} -> {:redirect, path}
+              {:error, reason} -> {:error, reason}
+            end
+        end
+
+      _ ->
+        {:error, :bad_request}
+    end
+  end
+
+  @impl true
+  def handle_post(_params, _path_info, _token, _session), do: {:error, :bad_request}
 
   @impl true
   def render(assigns) do
@@ -80,7 +208,7 @@ defmodule MjwWeb.CommonLayout do
     {:div,
      [
        {:div, header_logo(logo_link(user)), class: "logo"},
-       CustomContainer.splice(Ids.header_toolbar(), [], class: "toolbox")
+       CustomContainer.splice(Ids.header_toolbar(), App.config_toolbar(), class: "toolbox")
      ], class: "navbar"}
   end
 

@@ -33,40 +33,36 @@ defmodule Mjw.Accounts do
   def handle_info(:house_keeping, %__MODULE__{queue: queue, stack: stack} = state) do
     now = NaiveDateTime.utc_now()
 
-    count =
-      Enum.reduce(queue, 0, fn token, counter ->
-        if has_key?(token, :user) do
-          counter
-        else
-          ETS.delete(@ets_sessions, token)
-          counter + 1
-        end
-      end)
-
-    if count > 0 do
-      Logger.info("Accounts: #{count} session key in ets dropped")
-    end
-
     threshold =
       now
       |> NaiveDateTime.add(0 - Defaults.session_ttl())
       |> NaiveDateTime.truncate(:second)
 
     # cancel all expired sessions
-    expired =
+    {count, _} =
       Session
       |> where([l], l.inserted_at < ^threshold)
-      |> Repo.all()
-
-    count =
-      Enum.reduce(expired, 0, fn session, counter ->
-        Repo.delete(session)
-        ETS.delete(@ets_sessions, session.key)
-        counter + 1
-      end)
+      |> Repo.delete_all()
 
     if count > 0 do
       Logger.info("Accounts: #{count} expired sessions in db deleted")
+    end
+
+    count =
+      Enum.reduce(queue, 0, fn token, counter ->
+        with user when user != nil <- get_value(token, :user),
+             %Session{user: ^user} = session <- get_db_session(token) do
+          maybe_refresh(session)
+          counter
+        else
+          _ ->
+            ETS.delete(@ets_sessions, token)
+            counter + 1
+        end
+      end)
+
+    if count > 0 do
+      Logger.info("Accounts: #{count} session key in ets dropped")
     end
 
     Process.send_after(self(), :house_keeping, @background_delay * 1000)
@@ -159,10 +155,37 @@ defmodule Mjw.Accounts do
   """
   def get_user(id), do: Repo.get(User, id)
 
-  defp has_key?(token, key) do
+  @doc """
+  move all sessions under one user to another user
+  """
+  def move_sessions(from, to) do
+    Session
+    |> where([l], l.user_id == ^from)
+    |> Repo.update_all(set: [user_id: to])
+  end
+
+  @doc """
+  return all the users that don't have a valid session
+  """
+  def orphaned_users() do
+    query = "select * from users where id not in (select user_id from sessions)"
+
+    case Repo.query(query) do
+      {:ok, %{rows: rows, columns: columns}} ->
+        Enum.map(rows, &Repo.load(User, {columns, &1}))
+
+      _ ->
+        []
+    end
+  end
+
+  def get_value(token, key) do
     @ets_sessions
     |> ETS.lookup(token)
-    |> Enum.any?(fn item -> elem(item, 1) == key end)
+    |> Enum.any?(fn
+      {^token, ^key, value} -> value
+      _ -> nil
+    end)
   end
 
   defp get(token) do
@@ -172,22 +195,24 @@ defmodule Mjw.Accounts do
   end
 
   defp load(token) do
-    session =
-      from(t in Session, preload: [:user])
-      |> where([t], t.key == ^token)
-      |> Repo.one()
-      |> db_session()
+    case get_db_session(token) do
+      nil ->
+        []
 
-    Enum.each(session, fn {key, value} ->
-      ETS.insert(@ets_sessions, {token, key, value})
-    end)
-
-    session
+      %Session{user: user} = session ->
+        maybe_refresh(session)
+        ETS.insert(@ets_sessions, {token, :user, user})
+        [user: user]
+    end
   end
 
-  defp db_session(nil), do: []
+  defp get_db_session(token) do
+    from(t in Session, preload: [:user])
+    |> where([t], t.key == ^token)
+    |> Repo.one()
+  end
 
-  defp db_session(%Session{user: user, inserted_at: ts} = s) do
+  defp maybe_refresh(%Session{inserted_at: ts} = s) do
     now = NaiveDateTime.utc_now()
 
     # refresh session row if ttl is less than half
@@ -196,7 +221,5 @@ defmodule Mjw.Accounts do
       |> Session.changeset(%{inserted_at: NaiveDateTime.truncate(now, :second)})
       |> Repo.update!()
     end
-
-    [user: user]
   end
 end

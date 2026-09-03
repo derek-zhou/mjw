@@ -8,8 +8,7 @@ end
 defmodule MjwWeb.Bridge.ConversationState do
   defstruct user: nil,
             last_received: nil,
-            total_count: 0,
-            unread_count: 0
+            total_count: 0
 end
 
 defmodule MjwWeb.Bridge do
@@ -18,13 +17,11 @@ defmodule MjwWeb.Bridge do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, SuperCompose, Conversation}
+  alias MjwWeb.{Ids, Conversation}
   alias MjwWeb.Bridge.{TheaterState, ConversationState}
   alias MjwWeb.Components.{App, Bridge}
-  alias Mjw.{Accounts, Messages}
+  alias Mjw.Accounts
   alias Mjw.Accounts.User
-  alias Mjw.Messages.Message
-  alias Multiplex.CustomAction
   require Logger
 
   @impl true
@@ -53,8 +50,7 @@ defmodule MjwWeb.Bridge do
 
   @impl true
   def handle_info(
-        {:conversation_summary,
-         %{id: id, last_received: date, unread_count: unread, total_count: total}},
+        {:conversation_summary, %{id: id, last_received: date, total_count: total}},
         %TheaterState{conversations: conversations} = assigns
       ) do
     case Accounts.get_user(id) do
@@ -69,23 +65,11 @@ defmodule MjwWeb.Bridge do
               Map.put(conversations, id, %ConversationState{
                 user: user,
                 last_received: date,
-                unread_count: unread,
                 total_count: total
               })
         }
     end
   end
-
-  @impl true
-  def dispatch(%{"action" => "compose"}, _flashes, _assigns) do
-    case SuperCompose.boot(%Message{}) do
-      {:ok, path} -> {:redirect, path}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  @impl true
-  def dispatch(_params, _flashes, _assigns), do: :ok
 
   @impl true
   def render(%{conversations: conversations, flash_info: info, flash_error: error}) do
@@ -101,16 +85,9 @@ defmodule MjwWeb.Bridge do
       "_title" => gettext("The Bridge"),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.header_toolbar() => header_toolbar(),
+      Ids.header_toolbar() => App.header_toolbar(),
       Ids.inner_content() => Bridge.bridge_page(sorted)
     }
-  end
-
-  defp header_toolbar() do
-    [
-      {:a, ["\u{1F4DD}", CustomAction.get(~p"/bridge?action=compose")], class: "button"},
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
-    ]
   end
 
   @doc """
@@ -119,16 +96,14 @@ defmodule MjwWeb.Bridge do
   def summarize(id, messages) do
     past = NaiveDateTime.from_gregorian_seconds(0)
 
-    {date, unread, total} =
-      Enum.reduce(messages, {past, 0, 0}, fn message, {date, unread, total} ->
-        {later_of(date, message.updated_at),
-         if(Messages.message_status(message) == :unread, do: unread + 1, else: unread), total + 1}
+    {date, total} =
+      Enum.reduce(messages, {past, 0}, fn message, {date, total} ->
+        {later_of(date, message.updated_at), total + 1}
       end)
 
     Phoenix.PubSub.broadcast(Mjw.PubSub, "conversation_summary", %{
       id: id,
       last_received: date,
-      unread_count: unread,
       total_count: total
     })
   end

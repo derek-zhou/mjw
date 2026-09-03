@@ -76,9 +76,7 @@ defmodule MjwWeb.SuperCompose do
   def timeout(_), do: @idle_timeout
 
   @impl true
-  def dispatch(_params, _flashes, %TheaterState{status: :closed}) do
-    {:redirect, ~p"/bridge"}
-  end
+  def dispatch(_params, _flashes, %TheaterState{status: :closed}), do: {:redirect, ~p"/bridge"}
 
   @impl true
   def dispatch(_params, _flashes, _assigns), do: :ok
@@ -226,7 +224,6 @@ defmodule MjwWeb.SuperCompose do
       "_title" => title(mode),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.header_toolbar() => {:a, "\u{1F527}", href: ~p"/config", class: "button"},
       Ids.inner_content() => page_content(mode, message, user, target, html)
     }
   end

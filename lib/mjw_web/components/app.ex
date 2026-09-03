@@ -13,4 +13,35 @@ defmodule MjwWeb.Components.App do
   def flash(:error, inner) do
     {:div, [inner, CustomAction.clear(Ids.flash_error_div())], class: "alert alert-error"}
   end
+
+  def header_toolbar() do
+    [
+      {:a,
+       [
+         "\u{1F4DD}",
+         CustomAction.stash("action", "compose"),
+         CustomAction.post(~p"/common")
+       ], class: "button"},
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
+  end
+
+  def header_toolbar(id) do
+    [
+      {:a,
+       [
+         "\u{1F4DD}",
+         CustomAction.stash("action", "compose"),
+         CustomAction.stash("conversation_id", to_string(id)),
+         CustomAction.post(~p"/common")
+       ], class: "button"},
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
+  end
+
+  def config_toolbar() do
+    [
+      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+    ]
+  end
 end

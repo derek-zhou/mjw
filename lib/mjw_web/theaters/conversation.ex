@@ -17,13 +17,13 @@ defmodule MjwWeb.Conversation do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, Bridge, Compose, SuperCompose}
+  alias MjwWeb.{Ids, Bridge}
   alias MjwWeb.Conversation.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Conversation}
   alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
-  alias Multiplex.{Html, CustomAction}
+  alias Multiplex.Html
 
   require Logger
 
@@ -31,6 +31,7 @@ defmodule MjwWeb.Conversation do
   # conversation 1 would mean conversation to oneself, forbidden for now
   def boot(1), do: {:error, :forbidden}
 
+  @impl true
   def boot(c_id) do
     path = ~p"/conversation/#{c_id}"
 
@@ -54,6 +55,24 @@ defmodule MjwWeb.Conversation do
         {:ok, %TheaterState{peer: peer, messages: messages}}
     end
   end
+
+  @impl true
+  def start(path_info, %{user: user}, _token) do
+    case Integer.parse(List.last(path_info)) do
+      {c_id, ""} ->
+        if user.id == c_id do
+          Theater.start(__MODULE__, ~p"/conversation/#{c_id}", c_id)
+        else
+          {:error, :forbidden}
+        end
+
+      _ ->
+        {:error, :not_found}
+    end
+  end
+
+  @impl true
+  def start(_path_info, _session, _token), do: {:error, :forbidden}
 
   @impl true
   def init_flashes(
@@ -106,100 +125,13 @@ defmodule MjwWeb.Conversation do
           "action" => "pick",
           "message-id" => id_str
         },
-        %SeatState{user: user, cursor: cursor} = flashes,
+        %SeatState{cursor: cursor} = flashes,
         %TheaterState{messages: messages} = assigns,
         _token
       ) do
-    messages =
-      case Map.fetch(messages, cursor) do
-        :error -> messages
-        {:ok, message} -> Map.put(messages, cursor, Messages.mark_read(message, user))
-      end
-
     cursor = try_parse_integer(id_str, cursor)
     {setup_cursor(flashes, cursor, messages), %{assigns | messages: messages}}
   end
-
-  @impl true
-  def dispatch(
-        %{"action" => "compose"},
-        %SeatState{user: %User{id: 1}},
-        %TheaterState{peer: %User{id: user_id}}
-      ) do
-    case SuperCompose.boot(%Message{user_id: user_id}) do
-      {:ok, path} -> {:redirect, path}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  @impl true
-  def dispatch(
-        %{"action" => "compose"},
-        _flashes,
-        %TheaterState{peer: %User{id: user_id}}
-      ) do
-    case Compose.boot(%Message{user_id: user_id}) do
-      {:ok, path} -> {:redirect, path}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  @impl true
-  def dispatch(
-        %{"action" => "reply", "target" => str},
-        %SeatState{user: %User{id: user_id}},
-        _assigns
-      ) do
-    composer = if user_id == 1, do: SuperCompose, else: Compose
-
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          message ->
-            m = Messages.reply_message(message)
-
-            case composer.boot(m) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def dispatch(
-        %{"action" => "edit", "target" => str},
-        %SeatState{user: %User{id: user_id}},
-        _assigns
-      ) do
-    composer = if user_id == 1, do: SuperCompose, else: Compose
-
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          message ->
-            case composer.boot(message) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def dispatch(_params, _flashes, _assigns), do: :ok
 
   defp try_parse_integer(str, alt) do
     case Integer.parse(str) do
@@ -250,18 +182,10 @@ defmodule MjwWeb.Conversation do
       "_title" => conversation_title(user, peer),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.header_toolbar() => header_toolbar(peer.id),
+      Ids.header_toolbar() => App.header_toolbar(peer.id),
       Ids.inner_content() =>
         Conversation.conversation_page(peer, user, tree, messages, cursor, html)
     }
-  end
-
-  defp header_toolbar(id) do
-    [
-      {:a, ["\u{1F4DD}", CustomAction.get(~p"/conversation/#{id}?action=compose")],
-       class: "button"},
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
-    ]
   end
 
   defp conversation_title(%User{id: 1}, %User{name: name}) do

@@ -16,9 +16,8 @@ defmodule Mjw.Messages.Message do
     # only used for type 2, to help peer instance to figure out threading 
     field :external_id, :string
     # 0: draft
-    # 1: unread 
-    # 2: read
-    # 3: replied 
+    # 1: mailed
+    # 2: replied
     field :status, :integer, default: 0
     field :subject, :string
     field :body, :string

@@ -16,9 +16,8 @@ defmodule Mjw.Messages do
 
   # the message status in the database
   @draft 0
-  @unread 1
-  @read 2
-  @replied 3
+  @mailed 1
+  @replied 2
 
   @doc """
   Gets a single message.
@@ -237,47 +236,6 @@ defmodule Mjw.Messages do
   def update_draft(_m, _changes), do: {:error, :forbidden}
 
   @doc ~S"""
-  if the message is unread to this user
-  """
-  def unread?(%Message{type: @local_from_peer, status: @unread}, %User{id: 1}), do: true
-  def unread?(%Message{type: @remote_from_peer, status: @unread}, %User{id: 1}), do: true
-  def unread?(%Message{type: @local_from_me, status: @unread}, %User{id: 1}), do: false
-  def unread?(%Message{type: @remote_from_me, status: @unread}, %User{id: 1}), do: false
-  def unread?(%Message{type: @local_from_me, status: @unread}, _user), do: true
-  def unread?(%Message{type: @remote_from_me, status: @unread}, _uesr), do: true
-  def unread?(_m, _uesr), do: false
-
-  @doc ~S"""
-  mark the given message as read, do not notify
-  """
-  def mark_read(%Message{type: @local_from_peer, status: @unread} = m, %User{id: 1}) do
-    mark_read(m)
-  end
-
-  def mark_read(%Message{type: @remote_from_peer, status: @unread} = m, %User{id: 1}) do
-    mark_read(m)
-  end
-
-  def mark_read(%Message{type: @local_from_me, status: @unread} = m, %User{id: 1}), do: m
-  def mark_read(%Message{type: @remote_from_me, status: @unread} = m, %User{id: 1}), do: m
-
-  def mark_read(%Message{type: @local_from_me, status: @unread} = m, _user) do
-    mark_read(m)
-  end
-
-  def mark_read(%Message{type: @remote_from_me, status: @unread} = m, _user) do
-    mark_read(m)
-  end
-
-  def mark_read(m, _user), do: m
-
-  defp mark_read(m) do
-    m
-    |> Message.changeset(%{status: :read})
-    |> Repo.update()
-  end
-
-  @doc ~S"""
   post a message from a user to the owner
   """
   def post_message(%Message{type: @local_from_peer, status: @draft, user_id: user_id} = m, %User{
@@ -285,7 +243,7 @@ defmodule Mjw.Messages do
       })
       when user_id != 1 do
     m
-    |> Message.changeset(%{status: @unread})
+    |> Message.changeset(%{status: @mailed})
     |> Repo.update()
     |> notify()
   end
@@ -295,7 +253,7 @@ defmodule Mjw.Messages do
       })
       when user_id != 1 do
     m
-    |> Message.changeset(%{status: @unread})
+    |> Message.changeset(%{status: @mailed})
     |> Repo.update()
     |> notify()
   end
@@ -310,7 +268,7 @@ defmodule Mjw.Messages do
         fed_mail: nil
       }) do
     m
-    |> Message.changeset(%{user_id: user_id, status: @read})
+    |> Message.changeset(%{user_id: user_id, status: @mailed})
     |> Repo.update()
     |> notify()
   end
@@ -322,7 +280,7 @@ defmodule Mjw.Messages do
     case remote_post(m, fed_mail) do
       {:redirect, url} ->
         m
-        |> Message.changeset(%{user_id: user_id, type: @remote_from_me, status: @read})
+        |> Message.changeset(%{user_id: user_id, type: @remote_from_me, status: @mailed})
         |> Repo.update!()
         |> notify()
 
@@ -338,7 +296,7 @@ defmodule Mjw.Messages do
     case remote_post(m, fed_mail) do
       {:redirect, url} ->
         m
-        |> Message.changeset(%{type: @remote_from_me, status: @read})
+        |> Message.changeset(%{type: @remote_from_me, status: @mailed})
         |> Repo.update!()
         |> notify()
 
@@ -363,7 +321,7 @@ defmodule Mjw.Messages do
 
       %User{fed_mail: nil} ->
         m
-        |> Message.changeset(%{status: @read})
+        |> Message.changeset(%{status: @mailed})
         |> Repo.update()
         |> notify()
 
@@ -371,7 +329,7 @@ defmodule Mjw.Messages do
         case remote_post(m, fed_mail) do
           {:redirect, url} ->
             m
-            |> Message.changeset(%{type: @remote_from_me, status: @read})
+            |> Message.changeset(%{type: @remote_from_me, status: @mailed})
             |> Repo.update!()
             |> notify()
 
@@ -385,9 +343,17 @@ defmodule Mjw.Messages do
 
   def send_message(_m), do: {:error, :forbidden}
 
+  @doc """
+  move all messages under one user to another user
+  """
+  def move_messages(from, to) do
+    Message
+    |> where([l], l.user_id == ^from)
+    |> Repo.update_all(set: [user_id: to])
+  end
+
   def message_status(%Message{status: @draft}), do: :draft
-  def message_status(%Message{status: @unread}), do: :unread
-  def message_status(%Message{status: @read}), do: :read
+  def message_status(%Message{status: @mailed}), do: :mailed
   def message_status(%Message{status: @replied}), do: :replied
 
   def from_me?(%Message{type: @local_from_me}), do: true

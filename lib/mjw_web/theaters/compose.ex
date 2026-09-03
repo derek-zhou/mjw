@@ -71,12 +71,12 @@ defmodule MjwWeb.Compose do
   @impl true
   def timeout(_), do: @idle_timeout
 
-  defp maybe_redirect({:ok, path}), do: {:redirect, path}
-  defp maybe_redirect(ret), do: ret
-
   @impl true
   def dispatch(_params, %SeatState{user: %User{id: user_id}}, %TheaterState{status: :closed}) do
-    user_id |> Conversation.boot() |> maybe_redirect()
+    case Conversation.boot(user_id) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
   end
 
   @impl true
@@ -238,7 +238,6 @@ defmodule MjwWeb.Compose do
       "_title" => title(mode),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.header_toolbar() => {:a, "\u{1F527}", href: ~p"/config", class: "button"},
       Ids.inner_content() => page_content(mode, message, user, target, html)
     }
   end
