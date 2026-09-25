@@ -72,17 +72,6 @@ defmodule MjwWeb.Compose do
   def timeout(_), do: @idle_timeout
 
   @impl true
-  def dispatch(_params, %SeatState{user: %User{id: user_id}}, %TheaterState{status: :closed}) do
-    case Conversation.boot(user_id) do
-      {:ok, path} -> {:redirect, path}
-      error -> error
-    end
-  end
-
-  @impl true
-  def dispatch(_params, _flashes, _assigns), do: :ok
-
-  @impl true
   def handle_post(
         %{
           "action" => "preview",
@@ -223,6 +212,17 @@ defmodule MjwWeb.Compose do
   defp handle_message_error({:error, reason}, flashes, assigns) do
     {:error, %{flashes | flash_error: inspect(reason)}, assigns}
   end
+
+  @impl true
+  def pre_render(_flashes, %TheaterState{source_user: %User{id: user_id}, status: :closed}) do
+    case Conversation.boot(user_id) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
+  end
+
+  @impl true
+  def pre_render(_flashes, _assigns), do: :ok
 
   @impl true
   def render(%{

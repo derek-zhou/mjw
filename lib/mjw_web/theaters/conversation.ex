@@ -17,7 +17,7 @@ defmodule MjwWeb.Conversation do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.{Ids, Bridge}
+  alias MjwWeb.Ids
   alias MjwWeb.Conversation.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Conversation}
   alias Mjw.{Accounts, Messages}
@@ -26,10 +26,6 @@ defmodule MjwWeb.Conversation do
   alias Multiplex.Html
 
   require Logger
-
-  @impl true
-  # conversation 1 would mean conversation to oneself, forbidden for now
-  def boot(1), do: {:error, :forbidden}
 
   @impl true
   def boot(c_id) do
@@ -42,8 +38,6 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def init(1), do: {:error, :forbidden}
-
   def init(c_id) do
     case Accounts.get_user(c_id) do
       nil ->
@@ -51,7 +45,6 @@ defmodule MjwWeb.Conversation do
 
       peer ->
         messages = Messages.all_messages_from(c_id)
-        Bridge.summarize(c_id, messages)
         {:ok, %TheaterState{peer: peer, messages: messages}}
     end
   end
@@ -102,20 +95,18 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_info(
         {:message_updated, message},
-        %TheaterState{peer: peer, messages: messages} = assigns
+        %TheaterState{messages: messages} = assigns
       ) do
     messages = Map.put(messages, message.id, message)
-    Bridge.summarize(peer.id, messages)
     %{assigns | messages: messages}
   end
 
   @impl true
   def handle_info(
         {:message_deleted, message},
-        %TheaterState{peer: peer, messages: messages} = assigns
+        %TheaterState{messages: messages} = assigns
       ) do
     messages = Map.delete(messages, message.id)
-    Bridge.summarize(peer.id, messages)
     %{assigns | messages: messages}
   end
 

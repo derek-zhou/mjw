@@ -20,6 +20,20 @@ defmodule Mjw.Messages do
   @replied 2
 
   @doc """
+  """
+  def last_conversation_id() do
+    user_id =
+      from(m in Message, select: m.user_id)
+      |> where([m], m.status != @draft or m.type != @local_from_peer)
+      |> order_by([m], desc: m.id)
+      |> limit(1)
+      |> Repo.one()
+
+    # fallback to 1
+    user_id || 1
+  end
+
+  @doc """
   Gets a single message.
 
   Raises `Ecto.NoResultsError` if the Message does not exist.

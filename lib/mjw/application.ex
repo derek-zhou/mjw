@@ -20,8 +20,6 @@ defmodule Mjw.Application do
       {Registry, keys: :unique, name: MjwWeb.Theaters},
       # start the supervisor for theaters
       {DynamicSupervisor, strategy: :one_for_one, name: MjwWeb.TheaterSupervisor},
-      # start the theater for bridge permanantly
-      {Multiplex.Theater, module: MjwWeb.Bridge, path: "/bridge"},
       # Start to serve requests, typically the last entry
       MjwWeb.Endpoint
     ]

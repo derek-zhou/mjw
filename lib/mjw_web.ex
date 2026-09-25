@@ -73,13 +73,13 @@ defmodule MjwWeb do
       def handle_exit(_pid, _reason, assigns), do: assigns
       def timeout(_assigns), do: @theater_timeout
       def handle_info(_msg, assigns), do: assigns
-      def dispatch(_params, _flashes, _assigns), do: :ok
       def handle_post(_params, flashes, assigns, _token), do: {flashes, assigns}
       def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
       def boot(_arg), do: {:error, :bad_request}
       def start(_path_info, _session, _token), do: {:error, :not_found}
       def init(_arg), do: {:error, :not_found}
       def init_flashes(_assigns, _params, _session, _token), do: {:ok, nil}
+      def pre_render(_flashes, _assigns), do: :ok
       def render(_assigns), do: raise("render of the dummy theater should not be invoked")
 
       defoverridable Theater

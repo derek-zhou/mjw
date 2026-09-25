@@ -6,7 +6,7 @@ defmodule MjwWeb.CommonLayout do
   use MjwWeb, :scene
 
   alias Multiplex.{Html, Scene, CustomContainer}
-  alias MjwWeb.{Ids, Compose, SuperCompose}
+  alias MjwWeb.{Ids, Compose}
   alias MjwWeb.Components.App
   alias Mjw.Messages.Message
   alias Mjw.{Accounts, Messages}
@@ -21,26 +21,21 @@ defmodule MjwWeb.CommonLayout do
   end
 
   @impl true
-  def handle_post(%{"action" => "compose", "conversation_id" => str}, _path_info, _token, %{
-        user: %User{id: 1}
-      }) do
+  def handle_post(
+        %{"action" => "compose", "conversation_id" => str},
+        _path_info,
+        _token,
+        %{user: _user}
+      ) do
     case Integer.parse(str) do
       {user_id, ""} ->
-        case SuperCompose.boot(%Message{user_id: user_id}) do
+        case Compose.boot(%Message{user_id: user_id}) do
           {:ok, path} -> {:redirect, path}
           error -> error
         end
 
       _ ->
         {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: %User{id: 1}}) do
-    case SuperCompose.boot(%Message{}) do
-      {:ok, path} -> {:redirect, path}
-      error -> error
     end
   end
 
@@ -54,18 +49,12 @@ defmodule MjwWeb.CommonLayout do
 
   @impl true
   def handle_post(%{"action" => "compose"}, _path_info, token, _session) do
-    case Accounts.get_user(1) do
-      nil ->
-        {:error, :forbidden}
+    user = Accounts.create_user!()
+    Accounts.update(token, user: user)
 
-      _user ->
-        user = Accounts.create_user!()
-        Accounts.update(token, user: user)
-
-        case Compose.boot(%Message{user_id: user.id}) do
-          {:ok, path} -> {:redirect, path}
-          error -> error
-        end
+    case Compose.boot(%Message{user_id: user.id}) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
     end
   end
 
@@ -74,7 +63,7 @@ defmodule MjwWeb.CommonLayout do
         %{"action" => "reply", "target" => str},
         _path_info,
         _token,
-        %{user: %User{id: 1}}
+        %{user: _user}
       ) do
     case Integer.parse(str) do
       {id, ""} ->
@@ -83,31 +72,6 @@ defmodule MjwWeb.CommonLayout do
             {:error, :bad_request}
 
           message ->
-            case SuperCompose.boot(Messages.reply_message(message)) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{"action" => "reply", "target" => str},
-        _path_info,
-        _token,
-        %{user: %User{id: user_id}}
-      ) do
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          %Message{user_id: ^user_id} = message ->
             case Compose.boot(Messages.reply_message(message)) do
               {:ok, path} -> {:redirect, path}
               {:error, reason} -> {:error, reason}
@@ -124,7 +88,7 @@ defmodule MjwWeb.CommonLayout do
         %{"action" => "edit", "target" => str},
         _path_info,
         _token,
-        %{user: %User{id: 1}}
+        %{user: _user}
       ) do
     case Integer.parse(str) do
       {id, ""} ->
@@ -133,31 +97,6 @@ defmodule MjwWeb.CommonLayout do
             {:error, :bad_request}
 
           message ->
-            case SuperCompose.boot(message) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{"action" => "edit", "target" => str},
-        _path_info,
-        _token,
-        %{user: %User{id: user_id}}
-      ) do
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          %Message{user_id: ^user_id} = message ->
             case Compose.boot(message) do
               {:ok, path} -> {:redirect, path}
               {:error, reason} -> {:error, reason}
@@ -221,7 +160,7 @@ defmodule MjwWeb.CommonLayout do
   end
 
   defp logo_link(nil), do: ~p"/landing"
-  defp logo_link(%User{id: 1}), do: ~p"/bridge"
+  defp logo_link(%User{id: 1}), do: ~p"/"
   defp logo_link(%User{id: id}), do: ~p"/conversation/#{id}"
 
   defp html_viewport(assigns) do

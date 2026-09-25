@@ -4,14 +4,21 @@ defmodule MjwWeb.PageController do
   require Logger
 
   alias Mjw.Accounts.User
+  alias Mjw.Messages
   alias Mjw.Messages.Message
   alias MjwWeb.Compose
 
   def index(conn, _params) do
     case Map.fetch(get_session(conn), :user) do
-      :error -> redirect(conn, to: ~p"/landing")
-      {:ok, %User{id: 1}} -> redirect(conn, to: ~p"/bridge")
-      {:ok, %User{id: user_id}} -> redirect(conn, to: ~p"/conversation/#{user_id}")
+      :error ->
+        redirect(conn, to: ~p"/landing")
+
+      {:ok, %User{id: 1}} ->
+        user_id = Messages.last_conversation_id()
+        redirect(conn, to: ~p"/conversation/#{user_id}")
+
+      {:ok, %User{id: user_id}} ->
+        redirect(conn, to: ~p"/conversation/#{user_id}")
     end
   end
 

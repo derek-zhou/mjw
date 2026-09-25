@@ -6,7 +6,7 @@ defmodule MjwWeb.Config do
   use MjwWeb, :scene
   alias MjwWeb.Ids
 
-  alias Mjw.Accounts
+  alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
   alias MjwWeb.Components.{App, Config}
 
@@ -45,7 +45,11 @@ defmodule MjwWeb.Config do
     update_user(token, Accounts.create_user!(), name, fed_mail)
   end
 
-  defp homepage(%User{id: 1}), do: ~p"/bridge"
+  defp homepage(%User{id: 1}) do
+    user_id = Messages.last_conversation_id()
+    ~p"/conversation/#{user_id}"
+  end
+
   defp homepage(%User{id: user_id}), do: ~p"/conversation/#{user_id}"
 
   defp update_user(token, user, name, fed_mail) do
