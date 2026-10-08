@@ -28,17 +28,20 @@ defmodule MjwWeb.Conversation do
   require Logger
 
   @impl true
+  def previous(), do: MjwWeb.CommonLayout
+
+  @impl true
   def boot(c_id) do
     path = ~p"/conversation/#{c_id}"
 
-    case Theater.start(__MODULE__, path, c_id) do
+    case start_me(path, c_id) do
       {:ok, _pid} -> {:ok, path}
       {:error, reason} -> {:error, reason}
     end
   end
 
   @impl true
-  def init(c_id) do
+  def init_assigns(c_id) do
     case Accounts.get_user(c_id) do
       nil ->
         {:error, :not_found}
@@ -54,7 +57,7 @@ defmodule MjwWeb.Conversation do
     case Integer.parse(List.last(path_info)) do
       {c_id, ""} ->
         if user.id == c_id do
-          Theater.start(__MODULE__, ~p"/conversation/#{c_id}", c_id)
+          start_me(~p"/conversation/#{c_id}", c_id)
         else
           {:error, :forbidden}
         end

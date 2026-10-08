@@ -60,29 +60,17 @@ defmodule MjwWeb do
       unquote(verified_routes())
 
       use Gettext, backend: MjwWeb.Gettext
-      alias Multiplex.{Theater, Seat}
-      @behaviour Theater
+      use Multiplex.Theater
 
-      @theater_timeout 1200_000
-
-      def kind(), do: Theater
-      def previous(), do: MjwWeb.CommonLayout
-      def supervisor(), do: MjwWeb.TheaterSupervisor
-      def registry(), do: MjwWeb.Theaters
-      def cleanup(_assigns), do: :terminate
-      def handle_exit(_pid, _reason, assigns), do: assigns
-      def timeout(_assigns), do: @theater_timeout
-      def handle_info(_msg, assigns), do: assigns
-      def handle_post(_params, flashes, assigns, _token), do: {flashes, assigns}
-      def handle_upload(_data, _attrs, flashes, assigns, _token), do: {flashes, assigns}
-      def boot(_arg), do: {:error, :bad_request}
-      def start(_path_info, _session, _token), do: {:error, :not_found}
-      def init(_arg), do: {:error, :not_found}
-      def init_flashes(_assigns, _params, _session, _token), do: {:ok, nil}
-      def pre_render(_flashes, _assigns), do: :ok
-      def render(_assigns), do: raise("render of the dummy theater should not be invoked")
-
-      defoverridable Theater
+      defp start_me(path, arg) do
+        Multiplex.Theater.start(
+          __MODULE__,
+          path,
+          arg,
+          MjwWeb.TheaterSupervisor,
+          MjwWeb.Theaters
+        )
+      end
     end
   end
 
@@ -91,22 +79,7 @@ defmodule MjwWeb do
       unquote(verified_routes())
 
       use Gettext, backend: MjwWeb.Gettext
-      alias Multiplex.Scene
-      @behaviour Scene
-
-      def kind(), do: Scene
-      def previous(), do: nil
-      def handle_load(_params, _path_info, _token, _session), do: {:ok, nil}
-
-      def handle_upload(_data, _attrs, _path_info, _token, _session) do
-        {:error, "Uploading not supported"}
-      end
-
-      def handle_post(_params, _path_info, _token, _session) do
-        {:error, "Posting not supported"}
-      end
-
-      defoverridable Scene
+      use Multiplex.Scene
     end
   end
 

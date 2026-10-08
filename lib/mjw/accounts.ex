@@ -75,6 +75,9 @@ defmodule Mjw.Accounts do
   end
 
   @impl true
+  def session_cookie_key(), do: "mjw_client_token"
+
+  @impl true
   def new_token() do
     token = :crypto.strong_rand_bytes(@token_length)
     GenServer.cast(__MODULE__, {:enqueue, token})

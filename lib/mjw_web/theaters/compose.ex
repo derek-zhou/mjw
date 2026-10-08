@@ -1,7 +1,5 @@
 defmodule MjwWeb.Compose.TheaterState do
   defstruct message: nil,
-            source_user: nil,
-            target_user: nil,
             status: :open
 end
 
@@ -23,7 +21,7 @@ defmodule MjwWeb.Compose do
   alias MjwWeb.{Ids, Conversation}
   alias MjwWeb.Compose.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Compose}
-  alias Mjw.{Accounts, Messages, Defaults}
+  alias Mjw.{Messages, Defaults}
   alias Mjw.Messages.Message
   alias Mjw.Accounts.User
 
@@ -31,31 +29,53 @@ defmodule MjwWeb.Compose do
   @idle_timeout 10_000
 
   @impl true
+  def previous(), do: MjwWeb.CommonLayout
+
+  @impl true
   def boot(message) do
     key = :crypto.strong_rand_bytes(Defaults.remember_key_length())
     path = ~p"/compose/#{Base.url_encode64(key)}"
 
-    case Theater.start(__MODULE__, path, message) do
+    case start_me(path, message) do
       {:ok, _pid} -> {:ok, path}
       {:error, reason} -> {:error, reason}
     end
   end
 
   @impl true
-  def init(message) do
-    case Accounts.get_user(1) do
-      nil -> {:error, :forbidden}
-      user -> {:ok, %TheaterState{message: message, target_user: user}}
+  def init_assigns(message) do
+    if Messages.editable?(message) do
+      {:ok, %TheaterState{message: message}}
+    else
+      {:error, :forbidden}
     end
   end
 
   @impl true
   def init_flashes(
-        %TheaterState{message: message},
+        %TheaterState{message: %Message{user_id: nil}},
+        _params,
+        %{user: %User{id: 1}},
+        _token
+      ) do
+    # the superuser cannot adopt messages
+    {:error, :unauthroized}
+  end
+
+  @impl true
+  def init_flashes(_assigns, _params, %{user: %User{id: 1} = user}, _token) do
+    # the superuser can edit any messages that are already adopted
+    {:ok, %SeatState{user: user}}
+  end
+
+  @impl true
+  def init_flashes(
+        %TheaterState{message: %Message{user_id: nil} = message},
         _params,
         %{user: user},
         _token
       ) do
+    # any user can adopt message not assigned to a user
     case init_mode(message) do
       :edit -> {:ok, %SeatState{user: user}}
       :preview -> {:ok, preview_mode(%SeatState{user: user}, message)}
@@ -63,10 +83,21 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
+  def init_flashes(
+        %TheaterState{message: %Message{user_id: user_id}},
+        _params,
+        %{user: %User{id: user_id} = user},
+        _token
+      ) do
+    # regular user can edit their own message
+    {:ok, %SeatState{user: user}}
+  end
+
+  @impl true
   def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
-  def timeout(%TheaterState{status: :open}), do: @theater_timeout
+  def timeout(%TheaterState{status: :open}), do: Theater.default_timeout()
 
   @impl true
   def timeout(_), do: @idle_timeout
@@ -151,41 +182,29 @@ defmodule MjwWeb.Compose do
 
   defp do_save(
          %SeatState{user: user} = flashes,
-         %TheaterState{source_user: nil, message: %Message{id: nil} = message} = assigns
+         %TheaterState{message: %Message{id: nil} = message} = assigns
        ) do
     message
     |> Messages.create_draft(user)
-    |> handle_message_error(flashes, %{assigns | source_user: user})
-  end
-
-  defp do_save(
-         %SeatState{user: %User{id: user_id}} = flashes,
-         %TheaterState{source_user: %User{id: user_id}} = assigns
-       ) do
-    {:ok, flashes, assigns}
+    |> handle_message_error(flashes, assigns)
   end
 
   defp do_save(flashes, assigns) do
-    {:error, %{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}
+    {:ok, flashes, assigns}
   end
 
   defp do_save(
          %SeatState{user: user} = flashes,
-         %TheaterState{source_user: nil, message: %Message{id: nil} = message} = assigns,
+         %TheaterState{message: %Message{id: nil} = message} = assigns,
          subject,
          body
        ) do
     %{message | subject: subject, body: body}
     |> Messages.create_draft(user)
-    |> handle_message_error(flashes, %{assigns | source_user: user})
+    |> handle_message_error(flashes, assigns)
   end
 
-  defp do_save(
-         %SeatState{user: %User{id: user_id}} = flashes,
-         %TheaterState{source_user: %User{id: user_id}, message: message} = assigns,
-         subject,
-         body
-       ) do
+  defp do_save(flashes, %TheaterState{message: message} = assigns, subject, body) do
     message
     |> Messages.update_draft(%{subject: subject, body: body})
     |> handle_message_error(flashes, assigns)
@@ -214,7 +233,21 @@ defmodule MjwWeb.Compose do
   end
 
   @impl true
-  def pre_render(_flashes, %TheaterState{source_user: %User{id: user_id}, status: :closed}) do
+  def pre_render(
+        %SeatState{user: %User{id: 1}},
+        %TheaterState{message: %Message{user_id: user_id}, status: :closed}
+      ) do
+    case Conversation.boot(user_id) do
+      {:ok, path} -> {:redirect, path}
+      error -> error
+    end
+  end
+
+  @impl true
+  def pre_render(
+        %SeatState{user: %User{id: user_id}},
+        %TheaterState{status: :closed}
+      ) do
     case Conversation.boot(user_id) do
       {:ok, path} -> {:redirect, path}
       error -> error

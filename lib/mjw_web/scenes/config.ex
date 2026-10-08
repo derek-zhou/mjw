@@ -18,17 +18,16 @@ defmodule MjwWeb.Config do
   def previous(), do: MjwWeb.CommonLayout
 
   @impl true
-  def handle_load(_params, _path_info, _token, %{user: user}) do
+  def handle_load(_arg, _params, _token, %{user: user}) do
     {:ok, %__MODULE__{user: user}}
   end
 
   @impl true
-  def handle_load(_params, _path_info, _token, _session), do: {:ok, %__MODULE__{}}
+  def handle_load(_arg, _params, _token, _session), do: {:ok, %__MODULE__{}}
 
   @impl true
   def handle_post(
         %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
-        _path_info,
         token,
         %{user: user}
       ) do
@@ -38,7 +37,6 @@ defmodule MjwWeb.Config do
   @impl true
   def handle_post(
         %{"action" => "save", "name" => name, "fed_mail" => fed_mail},
-        _path_info,
         token,
         _session
       ) do

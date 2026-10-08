@@ -10,6 +10,7 @@ defmodule MjwWeb.Router do
     plug :set_locale, supported_locales: Gettext.known_locales(MjwWeb.Gettext)
     plug :make_session, session_storage: Mjw.Accounts
     plug :validate_theater
+    plug :theater_dispatch, registry: MjwWeb.Theaters
   end
 
   pipeline :api do
@@ -17,17 +18,15 @@ defmodule MjwWeb.Router do
   end
 
   scope "/", MjwWeb do
-    alias Multiplex.Controller, as: Multiplex
-    alias MjwWeb.{CommonLayout, Conversation, Dummy, Landing, Config}
     pipe_through [:browser]
 
     get "/", PageController, :index
 
-    match :*, "/common", Multiplex, CommonLayout, alias: false
-    match :*, "/landing", Multiplex, Landing, alias: false
-    match :*, "/config", Multiplex, Config, alias: false
-    match :*, "/compose/:handle", Multiplex, Dummy, alias: false
-    match :*, "/conversation/:user_id", Multiplex, Conversation, alias: false
+    match :*, "/common", CommonLayout, nil
+    match :*, "/landing", Landing, nil
+    match :*, "/config", Config, nil
+    match :*, "/compose/:handle", Compose, nil
+    match :*, "/conversation/:user_id", Conversation, nil
   end
 
   scope "/api", MjwWeb do

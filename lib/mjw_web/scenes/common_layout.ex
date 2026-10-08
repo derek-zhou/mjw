@@ -16,43 +16,44 @@ defmodule MjwWeb.CommonLayout do
             user: nil
 
   @impl true
-  def handle_load(_params, _path_info, _token, session) do
+  def handle_load(_arg, _params, _token, session) do
     {:ok, %__MODULE__{user: session[:user]}}
   end
 
   @impl true
   def handle_post(
         %{"action" => "compose", "conversation_id" => str},
-        _path_info,
         _token,
         %{user: _user}
       ) do
-    case Integer.parse(str) do
-      {user_id, ""} ->
-        case Compose.boot(%Message{user_id: user_id}) do
-          {:ok, path} -> {:redirect, path}
-          error -> error
-        end
-
-      _ ->
-        {:error, :bad_request}
+    with {user_id, ""} <- Integer.parse(str),
+         %User{} = user <- Accounts.get_user(user_id),
+         {:ok, path} <- Compose.boot(%Message{user_id: user_id, user: user}) do
+      {:redirect, path}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :bad_request}
     end
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, _token, %{user: %User{id: user_id}}) do
-    case Compose.boot(%Message{user_id: user_id}) do
+  def handle_post(
+        %{"action" => "compose"},
+        _token,
+        %{user: %User{id: user_id} = user}
+      ) do
+    case Compose.boot(%Message{user_id: user_id, user: user}) do
       {:ok, path} -> {:redirect, path}
       error -> error
     end
   end
 
   @impl true
-  def handle_post(%{"action" => "compose"}, _path_info, token, _session) do
+  def handle_post(%{"action" => "compose"}, token, _session) do
     user = Accounts.create_user!()
     Accounts.update(token, user: user)
 
-    case Compose.boot(%Message{user_id: user.id}) do
+    case Compose.boot(%Message{user_id: user.id, user: user}) do
       {:ok, path} -> {:redirect, path}
       error -> error
     end
@@ -61,55 +62,38 @@ defmodule MjwWeb.CommonLayout do
   @impl true
   def handle_post(
         %{"action" => "reply", "target" => str},
-        _path_info,
         _token,
         %{user: _user}
       ) do
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          message ->
-            case Compose.boot(Messages.reply_message(message)) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
+    with {id, ""} <- Integer.parse(str),
+         %Message{} = message <- Messages.get_message_with_user(id),
+         reply <- Messages.reply_message(message),
+         {:ok, path} <- Compose.boot(reply) do
+      {:redirect, path}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :bad_request}
     end
   end
 
   @impl true
   def handle_post(
         %{"action" => "edit", "target" => str},
-        _path_info,
         _token,
         %{user: _user}
       ) do
-    case Integer.parse(str) do
-      {id, ""} ->
-        case Messages.get_message(id) do
-          nil ->
-            {:error, :bad_request}
-
-          message ->
-            case Compose.boot(message) do
-              {:ok, path} -> {:redirect, path}
-              {:error, reason} -> {:error, reason}
-            end
-        end
-
-      _ ->
-        {:error, :bad_request}
+    with {id, ""} <- Integer.parse(str),
+         %Message{} = message <- Messages.get_message_with_user(id),
+         {:ok, path} <- Compose.boot(message) do
+      {:redirect, path}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :bad_request}
     end
   end
 
   @impl true
-  def handle_post(_params, _path_info, _token, _session), do: {:error, :bad_request}
+  def handle_post(_params, _token, _session), do: {:error, :bad_request}
 
   @impl true
   def render(assigns) do
