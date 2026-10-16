@@ -43,6 +43,16 @@ defmodule MjwWeb.Config do
     update_user(token, Accounts.create_user!(), name, fed_mail)
   end
 
+  @impl true
+  def handle_post(%{"action" => "cancel"}, _token, %{user: user}) do
+    {:redirect, homepage(user)}
+  end
+
+  @impl true
+  def handle_post(%{"action" => "cancel"}, _token, _session) do
+    {:redirect, ~p"/landing"}
+  end
+
   defp homepage(%User{id: 1}) do
     user_id = Messages.last_conversation_id()
     ~p"/conversation/#{user_id}"

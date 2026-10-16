@@ -7,7 +7,7 @@ defmodule MjwWeb.Components.Landing do
   def landing_page() do
     CustomContainer.shadow(
       Ids.landing_container(),
-      [~p"/css/preflight.css", ~p"/css/landing.css"],
+      [~p"/css/common.css", ~p"/css/landing.css"],
       {:div, landing_container(), class: "landing-container"}
     )
   end

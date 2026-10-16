@@ -41,20 +41,16 @@ defmodule Mjw.MixProject do
     [
       {:phoenix, "~> 1.8.5"},
       {:phoenix_ecto, "~> 4.5"},
-      {:ecto_sql, "~> 3.13"},
+      {:ecto_sql, "~> 3.14"},
       {:postgrex, ">= 0.0.0"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
-      {:swoosh, "~> 1.16"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"},
-      {:md, "~> 0.12.0"},
+      {:bandit, "~> 1.13"},
+      {:md, "~> 0.13.1"},
       {:multipart, "~> 0.6.0"},
-      {:httpoison, "~> 1.7"},
-      {:gen_smtp, "~> 1.1"},
-      {:hackney, path: "../hackney", override: true},
       {:multiplex, path: "../multiplex", override: true}
     ]
   end

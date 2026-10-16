@@ -8,7 +8,7 @@ defmodule MjwWeb.Components.Config do
   def config_page(user) do
     CustomContainer.shadow(
       Ids.dialog_container(),
-      [~p"/css/preflight.css", ~p"/css/dialog.css"],
+      [~p"/css/common.css", ~p"/css/dialog.css"],
       config_dialog(user),
       class: "content-text"
     )
@@ -28,31 +28,42 @@ defmodule MjwWeb.Components.Config do
         _ -> {"Guest", ""}
       end
 
-    [
-      {:h1, [gettext("User Information: ")]},
-      {:form,
-       [
-         {:label,
-          [
-            gettext("The name you would like to be called: "),
-            {:input, nil, value: name, type: "text", name: "name"}
-          ]},
-         {:label,
-          [
-            gettext("The FEDMail address you would like the replies to be sent to: "),
-            {:input, nil,
-             value: fed_mail, placeholder: "https://example.com/", type: "text", name: "fed_mail"}
-          ]},
-         {:div,
+    {:form,
+     [
+       {:div,
+        [
+          {:h2, [gettext("User Information: ")]},
+          {:section,
+           [
+             {:div,
+              [
+                {:label, gettext("The name you would like to be called: ")},
+                {:input, nil, value: name, type: "text", name: "name"}
+              ], class: "line"},
+             {:div,
+              [
+                {:label,
+                 gettext("The FEDMail address you would like the replies to be sent to: ")},
+                {:input, nil,
+                 value: fed_mail,
+                 placeholder: "https://example.com/",
+                 type: "text",
+                 name: "fed_mail"}
+              ], class: "line"}
+           ]}
+        ], class: "form-body"},
+       {:div,
+        [
+          {:input, nil, type: "submit", value: gettext("save"), class: "button"},
           {:button,
            [
-             gettext("save"),
-             CustomAction.stash("action", "save"),
+             gettext("cancel"),
+             CustomAction.stash("action", "cancel"),
              CustomAction.post()
-           ], type: "submit", class: "button"}, class: "toolbar"},
-         CustomAction.stash("action", "save"),
-         CustomAction.post()
-       ], action: ~p"/config", method: "post"}
-    ]
+           ], type: "reset", class: "button"}
+        ], class: "toolbar"},
+       CustomAction.stash("action", "save"),
+       CustomAction.post()
+     ], action: ~p"/config", method: "post"}
   end
 end

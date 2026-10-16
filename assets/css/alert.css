@@ -1,17 +1,22 @@
 :host {
+    line-height: 1.5;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     visibility: visible;
 }
 div.alert {
     display: block;
     width: 100%;
     border-radius: 0.25rem;
-    background-color: rgb(254 249 195);
+    background-color: khaki;
     padding: 0.5rem;
 }
 
 div.alert-info {
-    color: rgb(29 78 216);
+    color: royalblue;
 }
 div.alert-error {
-    color: rgb(185 28 28);
+    color: crimson;
+}
+div.alert-warning {
+    color: orchid;
 }

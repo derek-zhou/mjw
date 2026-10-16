@@ -110,7 +110,7 @@ defmodule MjwWeb.CommonLayout do
       {:meta, nil, name: "viewport", content: "width=device-width, initial-scale=1.0"},
       # leave title empty for later layers
       {:title, ""},
-      Html.styles([~p"/css/preflight.css", ~p"/css/app.css"]),
+      Html.styles([~p"/css/common.css", ~p"/css/app.css"]),
       {:script, [], type: "module", src: ~p"/js/multiplex.js"}
     ]
   end
@@ -128,11 +128,10 @@ defmodule MjwWeb.CommonLayout do
   end
 
   defp header(%__MODULE__{user: user}) do
-    {:div,
-     [
-       {:div, header_logo(logo_link(user)), class: "logo"},
-       CustomContainer.splice(Ids.header_toolbar(), App.config_toolbar(), class: "toolbox")
-     ], class: "navbar"}
+    [
+      {:div, header_logo(logo_link(user)), class: "logo"},
+      CustomContainer.splice(Ids.header_toolbar(), App.config_toolbar(), class: "toolbox")
+    ]
   end
 
   defp header_logo(link) do
@@ -151,7 +150,7 @@ defmodule MjwWeb.CommonLayout do
     [
       CustomContainer.shadow(
         Ids.page_header(),
-        [~p"/css/preflight.css", ~p"/css/profile.css"],
+        [~p"/css/common.css", ~p"/css/profile.css"],
         header(assigns),
         class: "header"
       ),

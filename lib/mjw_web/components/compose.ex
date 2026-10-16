@@ -9,38 +9,47 @@ defmodule MjwWeb.Components.Compose do
   def edit_page(message, user, target) do
     CustomContainer.shadow(
       Ids.mail_editor(),
-      [~p"/css/preflight.css", ~p"/css/dialog.css"],
+      [~p"/css/common.css", ~p"/css/dialog.css"],
       [
         message_header(message, user, target),
         edit_form(message)
-      ]
+      ],
+      class: "content-text"
     )
   end
 
   def preview_page(message, user, target, html) do
-    [
-      message_header(message, user, target),
-      preview_pane(html),
-      preview_toolbar()
-    ]
+    CustomContainer.shadow(
+      Ids.mail_editor(),
+      [~p"/css/common.css", ~p"/css/dialog.css"],
+      [
+        message_header(message, user, target),
+        preview_pane(html),
+        preview_toolbar()
+      ],
+      class: "content-text"
+    )
   end
 
   defp edit_form(%Message{} = message) do
     {:form,
      [
-       {:label,
+       {:div,
         [
-          gettext("Subject"),
-          {:input, nil, type: "text", name: "subject", value: message.subject}
-        ]},
-       CustomInput.textarea("body", message.body,
-         class: "editor",
-         placeholder: gettext("Markdown syntax supported")
-       ),
+          {:div,
+           [
+             {:label, gettext("Subject")},
+             {:input, nil, type: "text", name: "subject", value: message.subject, class: "long"}
+           ], class: "line"},
+          CustomInput.textarea("body", message.body,
+            class: "editor",
+            placeholder: gettext("Markdown syntax supported")
+          )
+        ], class: "form-body"},
        editor_toolbar(),
        CustomAction.stash("action", "preview"),
        CustomAction.post()
-     ]}
+     ], method: "post"}
   end
 
   defp preview_pane(html) do
@@ -48,7 +57,7 @@ defmodule MjwWeb.Components.Compose do
       {:div, gettext("Draft preview: "), class: "preview-header"},
       CustomContainer.shadow(
         Ids.preview_text(),
-        [~p"/css/preflight.css", ~p"/css/article.css"],
+        [~p"/css/common.css", ~p"/css/article.css"],
         html,
         class: "user-content"
       )

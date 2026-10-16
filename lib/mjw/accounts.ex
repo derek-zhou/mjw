@@ -51,8 +51,7 @@ defmodule Mjw.Accounts do
     count =
       Enum.reduce(queue, 0, fn token, counter ->
         with user when user != nil <- get_value(token, :user),
-             %Session{user: ^user} = session <- get_db_session(token) do
-          maybe_refresh(session)
+             %Session{user: ^user} <- get_db_session(token) do
           counter
         else
           _ ->
@@ -203,9 +202,11 @@ defmodule Mjw.Accounts do
         []
 
       %Session{user: user} = session ->
-        maybe_refresh(session)
+        # always refresh the token
+        token = new_token()
         ETS.insert(@ets_sessions, {token, :user, user})
-        [user: user]
+        refresh(session, token)
+        {token, user: user}
     end
   end
 
@@ -215,14 +216,11 @@ defmodule Mjw.Accounts do
     |> Repo.one()
   end
 
-  defp maybe_refresh(%Session{inserted_at: ts} = s) do
-    now = NaiveDateTime.utc_now()
+  defp refresh(%Session{user_id: user_id} = s, token) do
+    %Session{}
+    |> Session.changeset(%{key: token, user_id: user_id})
+    |> Repo.insert()
 
-    # refresh session row if ttl is less than half
-    if NaiveDateTime.diff(now, ts) > Defaults.session_ttl() / 2 do
-      s
-      |> Session.changeset(%{inserted_at: NaiveDateTime.truncate(now, :second)})
-      |> Repo.update!()
-    end
+    Repo.delete(s)
   end
 end

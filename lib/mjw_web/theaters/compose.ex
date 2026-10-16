@@ -204,14 +204,15 @@ defmodule MjwWeb.Compose do
     |> handle_message_error(flashes, assigns)
   end
 
-  defp do_save(flashes, %TheaterState{message: message} = assigns, subject, body) do
+  defp do_save(
+         %SeatState{user: user} = flashes,
+         %TheaterState{message: message} = assigns,
+         subject,
+         body
+       ) do
     message
-    |> Messages.update_draft(%{subject: subject, body: body})
+    |> Messages.update_draft(user, subject, body)
     |> handle_message_error(flashes, assigns)
-  end
-
-  defp do_save(flashes, assigns, _subject, _body) do
-    {:error, %{flashes | flash_error: dgettext("error", "Not authorized")}, assigns}
   end
 
   defp do_delete(%SeatState{user: user} = flashes, %TheaterState{message: message} = assigns) do

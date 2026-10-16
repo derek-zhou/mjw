@@ -12,7 +12,7 @@ defmodule MjwWeb.Components.Conversation do
 
     CustomContainer.shadow(
       Ids.mail_list(),
-      [~p"/css/preflight.css", ~p"/css/conversation.css"],
+      [~p"/css/common.css", ~p"/css/conversation.css"],
       [
         mail_list_head(peer, user),
         mail_list(tree, messages, cursor, is_me?, html)
@@ -120,7 +120,7 @@ defmodule MjwWeb.Components.Conversation do
   defp message_detail(id, true, html) do
     CustomContainer.shadow(
       Ids.message_text_div(id),
-      [~p"/css/preflight.css", ~p"/css/article.css"],
+      [~p"/css/common.css", ~p"/css/article.css"],
       html,
       class: "user-content"
     )

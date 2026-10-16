@@ -241,6 +241,10 @@ defmodule Mjw.Messages do
     Repo.delete(m)
   end
 
+  def delete_draft(%Message{type: @remote_from_me, status: @draft} = m, %User{id: 1}) do
+    Repo.delete(m)
+  end
+
   def delete_draft(
         %Message{type: @local_from_peer, status: @draft, user_id: user_id} = m,
         %User{id: user_id}
@@ -253,114 +257,76 @@ defmodule Mjw.Messages do
   @doc ~S"""
   update a draft in the database
   """
-  def update_draft(%Message{status: @draft} = m, changes) do
+  def update_draft(
+        %Message{type: @local_from_me, status: @draft} = m,
+        %User{id: 1},
+        subject,
+        body
+      ) do
     m
-    |> Message.changeset(changes)
+    |> Message.changeset(%{subject: subject, body: body})
     |> Repo.update()
   end
 
-  def update_draft(_m, _changes), do: {:error, :forbidden}
+  def update_draft(
+        %Message{type: @remote_from_me, status: @draft} = m,
+        %User{id: 1},
+        subject,
+        body
+      ) do
+    m
+    |> Message.changeset(%{subject: subject, body: body})
+    |> Repo.update()
+  end
+
+  def update_draft(
+        %Message{type: @local_from_me, status: @draft, user_id: user_id} = m,
+        %User{id: user_id},
+        subject,
+        body
+      ) do
+    m
+    |> Message.changeset(%{subject: subject, body: body})
+    |> Repo.update()
+  end
+
+  def update_draft(_m, _user, _subject, _body), do: {:error, :forbidden}
 
   @doc ~S"""
-  post a message from a user to the owner
+  post a message
   """
-  def post_message(%Message{type: @local_from_peer, status: @draft, user_id: user_id} = m, %User{
-        id: user_id
-      })
-      when user_id != 1 do
+  def post_message(%Message{type: @local_from_me, status: @draft} = m, %User{id: 1}) do
     m
     |> Message.changeset(%{status: @mailed})
     |> Repo.update()
   end
 
-  def post_message(%Message{type: @remote_from_peer, status: @draft, user_id: user_id} = m, %User{
-        id: user_id
-      })
-      when user_id != 1 do
+  def post_message(%Message{type: @remote_from_me, status: @draft} = m, %User{id: 1}) do
+    # FIXME: remote posting is disabled for now
     m
     |> Message.changeset(%{status: @mailed})
     |> Repo.update()
   end
 
-  def post_message(_message, _user), do: {:error, :forbidden}
-
-  @doc ~S"""
-  send a message to the peer
-  """
-  def send_message(%Message{type: @local_from_me, status: @draft} = m, %User{
-        id: user_id,
-        fed_mail: nil
-      }) do
+  def post_message(
+        %Message{type: @local_from_peer, user_id: user_id, status: @draft} = m,
+        %User{id: user_id}
+      ) do
     m
-    |> Message.changeset(%{user_id: user_id, status: @mailed})
+    |> Message.changeset(%{status: @mailed})
     |> Repo.update()
   end
 
-  def send_message(%Message{type: @local_from_me, status: @draft} = m, %User{
-        id: user_id,
-        fed_mail: fed_mail
-      }) do
-    case remote_post(m, fed_mail) do
-      {:redirect, url} ->
-        m
-        |> Message.changeset(%{user_id: user_id, type: @remote_from_me, status: @mailed})
-        |> Repo.update!()
-
-        {:redirect, url}
-
-      ret ->
-        ret
-    end
+  def post_message(
+        %Message{type: @remote_from_peer, user_id: user_id, status: @draft} = m,
+        %User{id: user_id}
+      ) do
+    m
+    |> Message.changeset(%{status: @mailed})
+    |> Repo.update()
   end
 
-  def send_message(%Message{type: @local_from_me, status: @draft} = m, fed_mail)
-      when is_binary(fed_mail) do
-    case remote_post(m, fed_mail) do
-      {:redirect, url} ->
-        m
-        |> Message.changeset(%{type: @remote_from_me, status: @mailed})
-        |> Repo.update!()
-
-        {:redirect, url}
-
-      ret ->
-        ret
-    end
-  end
-
-  def send_message(_m, _to), do: {:error, :forbidden}
-
-  @doc ~S"""
-  send a message to the peer as captured in the user_id field
-  """
-  def send_message(%Message{user_id: nil}), do: {:error, :bad_request}
-
-  def send_message(%Message{type: @local_from_me, status: @draft, user_id: user_id} = m) do
-    case Accounts.get_user(user_id) do
-      nil ->
-        {:error, :bad_request}
-
-      %User{fed_mail: nil} ->
-        m
-        |> Message.changeset(%{status: @mailed})
-        |> Repo.update()
-
-      %User{fed_mail: fed_mail} ->
-        case remote_post(m, fed_mail) do
-          {:redirect, url} ->
-            m
-            |> Message.changeset(%{type: @remote_from_me, status: @mailed})
-            |> Repo.update!()
-
-            {:redirect, url}
-
-          ret ->
-            ret
-        end
-    end
-  end
-
-  def send_message(_m), do: {:error, :forbidden}
+  def post_message(_m, _user), do: {:error, :forbidden}
 
   @doc """
   move all messages under one user to another user
@@ -377,47 +343,6 @@ defmodule Mjw.Messages do
   def from_me?(%Message{type: @local_from_me}), do: true
   def from_me?(%Message{type: @remote_from_me}), do: true
   def from_me?(_), do: false
-
-  defp remote_post(%Message{id: id, subject: subject, body: body, refer: ref}, url) do
-    postfix = ".mjw@" <> Defaults.web_domain()
-
-    multipart =
-      Multipart.new()
-      |> Multipart.add_part(Multipart.Part.text_field("#{id}#{postfix}", "Message-ID"))
-      |> Multipart.add_part(Multipart.Part.text_field(subject, "Subject"))
-      |> Multipart.add_part(Multipart.Part.text_field(body, "Body"))
-
-    ref = ref && get_message(ref)
-
-    multipart =
-      if ref do
-        Multipart.add_part(multipart, Multipart.Part.text_field(ref.external_id, "In-Reply-To"))
-      else
-        multipart
-      end
-
-    body = Multipart.body_binary(multipart)
-    length = Multipart.content_length(multipart)
-
-    case HTTPoison.post(
-           url,
-           body,
-           [{"Content-Type", "multipart/form-data"}, {"Content-Lengh", to_string(length)}],
-           follow_redirect: false
-         ) do
-      {:error, %HTTPoison.Error{reason: reason}} ->
-        {:error, reason}
-
-      {:ok, %HTTPoison.Response{status_code: 302, headers: headers}} ->
-        case location(headers) do
-          nil -> {:error, :bad_request}
-          url -> {:redirect, url}
-        end
-
-      _ ->
-        {:error, :bad_request}
-    end
-  end
 
   defp get_ref(nil, _user_id), do: nil
   defp get_ref(message_id, nil) when is_integer(message_id), do: Repo.get(Message, message_id)
@@ -451,11 +376,5 @@ defmodule Mjw.Messages do
     rescue
       _ -> :error
     end
-  end
-
-  defp location(headers) do
-    Enum.find_value(headers, fn {key, value} ->
-      if String.downcase(key) == "location", do: value
-    end)
   end
 end
