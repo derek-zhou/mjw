@@ -76,11 +76,6 @@ defmodule MjwWeb.Components.Landing do
        ]},
       {:h4,
        [
-         {:a, gettext("Config"), href: ~p"/config"},
-         gettext(" your profile here!")
-       ]},
-      {:h4,
-       [
          {:a, gettext("Contribute"), href: ""},
          gettext(" to MJW, the implementation by me!")
        ]},

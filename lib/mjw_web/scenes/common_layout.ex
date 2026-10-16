@@ -7,7 +7,6 @@ defmodule MjwWeb.CommonLayout do
 
   alias Multiplex.{Html, Scene, CustomContainer}
   alias MjwWeb.{Ids, Compose}
-  alias MjwWeb.Components.App
   alias Mjw.Messages.Message
   alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
@@ -130,7 +129,7 @@ defmodule MjwWeb.CommonLayout do
   defp header(%__MODULE__{user: user}) do
     [
       {:div, header_logo(logo_link(user)), class: "logo"},
-      CustomContainer.splice(Ids.header_toolbar(), App.config_toolbar(), class: "toolbox")
+      CustomContainer.splice(Ids.header_toolbar(), [], class: "toolbox")
     ]
   end
 

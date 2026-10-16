@@ -23,7 +23,6 @@ defmodule MjwWeb.Conversation do
   alias Mjw.{Accounts, Messages}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
-  alias Multiplex.Html
 
   require Logger
 
@@ -182,11 +181,11 @@ defmodule MjwWeb.Conversation do
     }
   end
 
-  defp conversation_title(%User{id: 1}, %User{name: name}) do
-    [Html.escape(name), gettext("'s conversation with me")]
+  defp conversation_title(%User{id: 1}, %User{id: user_id}) do
+    ["user(#{user_id})", gettext("'s conversation with me")]
   end
 
-  defp conversation_title(%User{name: name}, _) do
-    [Html.escape(name), gettext("'s conversation with the host")]
+  defp conversation_title(%User{id: user_id}, _) do
+    ["user(#{user_id})", gettext("'s conversation with the host")]
   end
 end

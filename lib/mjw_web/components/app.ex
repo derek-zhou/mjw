@@ -21,8 +21,7 @@ defmodule MjwWeb.Components.App do
          "\u{1F4DD}",
          CustomAction.stash("action", "compose"),
          CustomAction.post(~p"/common")
-       ], class: "button"},
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+       ], class: "button"}
     ]
   end
 
@@ -34,14 +33,7 @@ defmodule MjwWeb.Components.App do
          CustomAction.stash("action", "compose"),
          CustomAction.stash("conversation_id", to_string(id)),
          CustomAction.post(~p"/common")
-       ], class: "button"},
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
-    ]
-  end
-
-  def config_toolbar() do
-    [
-      {:a, "\u{1F527}", href: ~p"/config", class: "button"}
+       ], class: "button"}
     ]
   end
 end

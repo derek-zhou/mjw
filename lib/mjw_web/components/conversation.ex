@@ -21,23 +21,15 @@ defmodule MjwWeb.Components.Conversation do
     )
   end
 
-  defp mail_list_head(%User{id: user_id, name: name}, %User{id: 1}) do
-    {:div,
-     [
-       gettext("My conversation with "),
-       Html.escape(name),
-       gettext(", converstion id is: "),
-       to_string(user_id)
-     ], class: "message-list-head"}
+  defp mail_list_head(%User{id: user_id}, %User{id: 1}) do
+    {:div, [gettext("My conversation with "), "user(#{user_id})"], class: "message-list-head"}
   end
 
-  defp mail_list_head(%User{id: user_id, name: name}, _user) do
+  defp mail_list_head(%User{id: user_id}, _user) do
     {:div,
      [
        gettext("Welcome, "),
-       Html.escape(name),
-       gettext("! Your assigned user id is: "),
-       to_string(user_id),
+       "user(#{user_id})",
        gettext(". "),
        {:a, gettext("Not what you expected?")}
      ], class: "message-list-head"}

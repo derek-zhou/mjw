@@ -260,8 +260,6 @@ defmodule MjwWeb.Compose do
 
   @impl true
   def render(%{
-        user: user,
-        target_user: target,
         message: message,
         flash_info: info,
         flash_error: error,
@@ -272,18 +270,18 @@ defmodule MjwWeb.Compose do
       "_title" => title(mode),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.inner_content() => page_content(mode, message, user, target, html)
+      Ids.inner_content() => page_content(mode, message, html)
     }
   end
 
   defp title(:preview), do: gettext("Previewing")
   defp title(:edit), do: gettext("Editing")
 
-  defp page_content(:edit, message, user, target, _html) do
-    Compose.edit_page(message, user, target)
+  defp page_content(:edit, message, _html) do
+    Compose.edit_page(message)
   end
 
-  defp page_content(:preview, message, user, target, html) do
-    Compose.preview_page(message, user, target, html)
+  defp page_content(:preview, message, html) do
+    Compose.preview_page(message, html)
   end
 end

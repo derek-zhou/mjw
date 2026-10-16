@@ -3,27 +3,26 @@ defmodule MjwWeb.Components.Compose do
 
   alias MjwWeb.Ids
   alias Multiplex.{CustomAction, CustomContainer, CustomInput}
-  alias Mjw.Accounts.User
   alias Mjw.Messages.Message
 
-  def edit_page(message, user, target) do
+  def edit_page(message) do
     CustomContainer.shadow(
       Ids.mail_editor(),
       [~p"/css/common.css", ~p"/css/dialog.css"],
       [
-        message_header(message, user, target),
+        message_header(message),
         edit_form(message)
       ],
       class: "content-text"
     )
   end
 
-  def preview_page(message, user, target, html) do
+  def preview_page(message, html) do
     CustomContainer.shadow(
       Ids.mail_editor(),
       [~p"/css/common.css", ~p"/css/dialog.css"],
       [
-        message_header(message, user, target),
+        message_header(message),
         preview_pane(html),
         preview_toolbar()
       ],
@@ -64,13 +63,10 @@ defmodule MjwWeb.Components.Compose do
     ]
   end
 
-  defp message_header(%Message{} = message, user, target) do
+  defp message_header(%Message{} = message) do
     CustomContainer.splice(
       Ids.message_header(),
-      [
-        message_dates(message.inserted_at, message.updated_at),
-        message_parties(user, target)
-      ]
+      message_dates(message.inserted_at, message.updated_at)
     )
   end
 
@@ -86,31 +82,6 @@ defmodule MjwWeb.Components.Compose do
        " ",
        gettext("Draft last saved: "),
        {:span, date_string(saved), class: "meta-data"}
-     ], class: "message-meta"}
-  end
-
-  defp message_parties(nil, to) do
-    {:div,
-     [
-       gettext("To: "),
-       {:span, user_string(to), class: "meta-data"}
-     ], class: "message-meta"}
-
-    {:div, gettext("Draft not saved"), class: "message-meta"}
-  end
-
-  defp message_parties(%User{id: 1}, nil) do
-    {:div, gettext("To remote address"), class: "message-meta"}
-  end
-
-  defp message_parties(from, to) do
-    {:div,
-     [
-       gettext("From: "),
-       {:span, user_string(from), class: "meta-data"},
-       " ",
-       gettext("To: "),
-       {:span, user_string(to), class: "meta-data"}
      ], class: "message-meta"}
   end
 
@@ -161,10 +132,6 @@ defmodule MjwWeb.Components.Compose do
       CustomAction.post()
     ]
   end
-
-  defp user_string(%User{name: nil}), do: gettext("annonymous")
-  defp user_string(%User{name: ""}), do: gettext("annonymous")
-  defp user_string(%User{name: name}), do: name
 
   defp date_string(date), do: NaiveDateTime.to_string(date)
 end
