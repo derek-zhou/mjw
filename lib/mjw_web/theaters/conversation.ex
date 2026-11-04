@@ -1,14 +1,27 @@
 defmodule MjwWeb.Conversation.TheaterState do
-  defstruct messages: %{}, peer: nil
+  defstruct [
+    # the peer user this conversation is about 
+    :peer,
+    # the map of id -> message for all messages in this conversation
+    messages: %{}
+  ]
 end
 
 defmodule MjwWeb.Conversation.SeatState do
-  defstruct user: nil,
-            cursor: 0,
-            body: "",
-            html: nil,
-            flash_info: nil,
-            flash_error: nil
+  defstruct [
+    # the connected user, could be peer or the superuser
+    :user,
+    :flash_info,
+    :flash_error,
+    # the message under drafting in this session. could be nil
+    :draft_message,
+    # the message id of the message in focus
+    :cursor,
+    # the message body of the message under cursor
+    :body,
+    # the html of the message under cursor
+    :html
+  ]
 end
 
 defmodule MjwWeb.Conversation do
@@ -25,6 +38,13 @@ defmodule MjwWeb.Conversation do
   alias Mjw.Messages.Message
 
   require Logger
+
+  # the message type in database
+  @from_me 0
+  @from_peer 1
+
+  # the message status in the database
+  @draft 0
 
   @impl true
   def previous(), do: MjwWeb.CommonLayout
@@ -76,7 +96,7 @@ defmodule MjwWeb.Conversation do
         %{user: %User{id: 1} = user},
         _token
       ) do
-    cursor = params |> Map.get("cursor", "") |> try_parse_integer(0)
+    cursor = params |> Map.get("cursor", "") |> try_parse_integer()
     {:ok, setup_cursor(%SeatState{user: user}, cursor, messages)}
   end
 
@@ -87,30 +107,12 @@ defmodule MjwWeb.Conversation do
         %{user: %User{id: c_id} = user},
         _token
       ) do
-    cursor = params |> Map.get("cursor", "") |> try_parse_integer(0)
+    cursor = params |> Map.get("cursor", "") |> try_parse_integer()
     {:ok, setup_cursor(%SeatState{user: user}, cursor, messages)}
   end
 
   @impl true
   def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
-
-  @impl true
-  def handle_info(
-        {:message_updated, message},
-        %TheaterState{messages: messages} = assigns
-      ) do
-    messages = Map.put(messages, message.id, message)
-    %{assigns | messages: messages}
-  end
-
-  @impl true
-  def handle_info(
-        {:message_deleted, message},
-        %TheaterState{messages: messages} = assigns
-      ) do
-    messages = Map.delete(messages, message.id)
-    %{assigns | messages: messages}
-  end
 
   @impl true
   def handle_post(
@@ -123,7 +125,14 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     cursor = try_parse_integer(id_str, cursor)
-    {setup_cursor(flashes, cursor, messages), %{assigns | messages: messages}}
+    {setup_cursor(flashes, cursor, messages), assigns}
+  end
+
+  defp try_parse_integer(str) do
+    case Integer.parse(str) do
+      {int, ""} -> int
+      _ -> nil
+    end
   end
 
   defp try_parse_integer(str, alt) do
@@ -133,30 +142,60 @@ defmodule MjwWeb.Conversation do
     end
   end
 
-  defp setup_cursor(%SeatState{} = flashes, cursor, messages) do
-    case last_message_from(messages, cursor) do
-      nil ->
-        %{flashes | cursor: 0, body: "", html: nil}
-
-      %Message{id: id, body: body} ->
-        case Messages.preview_body(body) do
-          {:ok, html} -> %{flashes | body: body, html: html, cursor: id}
-          _ -> %{flashes | body: body, flash_error: dgettext("error", "Illegal Markdown syntax")}
-        end
+  defp setup_cursor(%SeatState{user: user} = flashes, nil, messages) do
+    case last_message_to(user, messages) do
+      nil -> %{flashes | cursor: nil, body: nil, html: nil}
+      %Message{id: id} -> setup_cursor(flashes, id)
     end
   end
 
-  defp last_message_from(messages, cursor) do
+  defp setup_cursor(%SeatState{user: %User{id: 1}} = flashes, cursor, messages) do
     case Map.get(messages, cursor) do
-      nil ->
-        case Map.keys(messages) do
-          [] -> nil
-          ids -> Messages.get_message!(Enum.max(ids))
-        end
-
-      _ ->
-        Messages.get_message!(cursor)
+      nil -> setup_cursor(flashes, nil, messages)
+      %Message{type: @from_peer, status: @draft} -> setup_cursor(flashes, nil, messages)
+      %Message{id: id} -> setup_cursor(flashes, id)
     end
+  end
+
+  defp setup_cursor(%SeatState{} = flashes, cursor, messages) do
+    case Map.get(messages, cursor) do
+      nil -> setup_cursor(flashes, nil, messages)
+      %Message{type: @from_me, status: @draft} -> setup_cursor(flashes, nil, messages)
+      %Message{id: id} -> setup_cursor(flashes, id)
+    end
+  end
+
+  defp setup_cursor(flashes, id) do
+    %Message{body: body} = Messages.get_message!(id)
+
+    case Messages.preview_body(body) do
+      {:ok, html} -> %{flashes | cursor: id, body: body, html: html}
+      _ -> %{flashes | cursor: id, body: body, html: "Illegal Markdown syntax"}
+    end
+  end
+
+  defp last_message_to(%User{id: 1}, messages) do
+    keys = messages |> Map.keys() |> Enum.sort(:desc)
+
+    Enum.find_value(keys, nil, fn cursor ->
+      case Map.get(messages, cursor) do
+        %Message{type: @from_peer, status: @draft} -> nil
+        %Message{type: @from_peer} = message -> message
+        _ -> nil
+      end
+    end)
+  end
+
+  defp last_message_to(_peer, messages) do
+    keys = messages |> Map.keys() |> Enum.sort(:desc)
+
+    Enum.find_value(keys, nil, fn cursor ->
+      case Map.get(messages, cursor) do
+        %Message{type: @from_me, status: @draft} -> nil
+        %Message{type: @from_me} = message -> message
+        _ -> nil
+      end
+    end)
   end
 
   @impl true
@@ -169,15 +208,12 @@ defmodule MjwWeb.Conversation do
         flash_info: info,
         flash_error: error
       }) do
-    tree = Messages.threading(messages)
-
     %{
       "_title" => conversation_title(user, peer),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
       Ids.header_toolbar() => App.header_toolbar(peer.id),
-      Ids.inner_content() =>
-        Conversation.conversation_page(peer, user, tree, messages, cursor, html)
+      Ids.inner_content() => Conversation.conversation_page(peer, user, messages, cursor, html)
     }
   end
 

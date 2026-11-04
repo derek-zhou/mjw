@@ -7,7 +7,7 @@ defmodule MjwWeb.Components.Conversation do
   alias Mjw.Messages.Message
   alias Mjw.Accounts.User
 
-  def conversation_page(peer, user, tree, messages, cursor, html) do
+  def conversation_page(peer, user, messages, cursor, html) do
     is_me? = user.id == 1
 
     CustomContainer.shadow(
@@ -15,7 +15,7 @@ defmodule MjwWeb.Components.Conversation do
       [~p"/css/common.css", ~p"/css/conversation.css"],
       [
         mail_list_head(peer, user),
-        mail_list(tree, messages, cursor, is_me?, html)
+        mail_list(messages, cursor, is_me?, html)
       ],
       class: "content-text"
     )
@@ -35,10 +35,8 @@ defmodule MjwWeb.Components.Conversation do
      ], class: "message-list-head"}
   end
 
-  defp mail_list(tree, messages, cursor, is_me?, html) do
-    Enum.map(tree, fn {id, children} ->
-      mail_list_node(id, children, messages, cursor, is_me?, html)
-    end)
+  defp mail_list(messages, cursor, is_me?, html) do
+    mail_list_node(1, [], messages, cursor, is_me?, html)
   end
 
   defp mail_list_node(id, children, messages, cursor, is_me?, html) do
@@ -122,10 +120,10 @@ defmodule MjwWeb.Components.Conversation do
 
   defp message_children(_id, [], _message, _cursor, _is_me?, _html), do: []
 
-  defp message_children(id, children, messages, cursor, is_me?, html) do
+  defp message_children(id, _children, messages, cursor, is_me?, html) do
     CustomContainer.splice(
       Ids.message_children_div(id),
-      mail_list(children, messages, cursor, is_me?, html),
+      mail_list(messages, cursor, is_me?, html),
       class: "message-list"
     )
   end

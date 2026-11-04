@@ -70,16 +70,12 @@ defmodule MjwWeb.Compose do
 
   @impl true
   def init_flashes(
-        %TheaterState{message: %Message{user_id: nil} = message},
+        %TheaterState{message: %Message{user_id: nil}},
         _params,
         %{user: user},
         _token
       ) do
-    # any user can adopt message not assigned to a user
-    case init_mode(message) do
-      :edit -> {:ok, %SeatState{user: user}}
-      :preview -> {:ok, preview_mode(%SeatState{user: user}, message)}
-    end
+    {:ok, %SeatState{user: user}}
   end
 
   @impl true
@@ -104,16 +100,12 @@ defmodule MjwWeb.Compose do
 
   @impl true
   def handle_post(
-        %{
-          "action" => "preview",
-          "subject" => subject,
-          "body" => body
-        },
+        %{"action" => "preview", "body" => body},
         flashes,
         %TheaterState{message: message} = assigns,
         _token
       ) do
-    case do_save(flashes, assigns, subject, body) do
+    case do_save(flashes, assigns, body) do
       {:ok, flashes, assigns} -> {preview_mode(flashes, message), assigns}
       {:error, flashes, assigns} -> {flashes, assigns}
     end
@@ -164,9 +156,6 @@ defmodule MjwWeb.Compose do
     end
   end
 
-  defp init_mode(%Message{external_id: nil}), do: :edit
-  defp init_mode(_), do: :preview
-
   defp preview_mode(%SeatState{} = state, %Message{body: body}) do
     case Messages.preview_body(body) do
       {:ok, html} -> %{state | html: html, mode: :preview}
@@ -196,10 +185,9 @@ defmodule MjwWeb.Compose do
   defp do_save(
          %SeatState{user: user} = flashes,
          %TheaterState{message: %Message{id: nil} = message} = assigns,
-         subject,
          body
        ) do
-    %{message | subject: subject, body: body}
+    %{message | body: body}
     |> Messages.create_draft(user)
     |> handle_message_error(flashes, assigns)
   end
@@ -207,11 +195,10 @@ defmodule MjwWeb.Compose do
   defp do_save(
          %SeatState{user: user} = flashes,
          %TheaterState{message: message} = assigns,
-         subject,
          body
        ) do
     message
-    |> Messages.update_draft(user, subject, body)
+    |> Messages.update_draft(user, body)
     |> handle_message_error(flashes, assigns)
   end
 

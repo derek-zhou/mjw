@@ -60,29 +60,12 @@ defmodule MjwWeb.CommonLayout do
 
   @impl true
   def handle_post(
-        %{"action" => "reply", "target" => str},
-        _token,
-        %{user: _user}
-      ) do
-    with {id, ""} <- Integer.parse(str),
-         %Message{} = message <- Messages.get_message_with_user(id),
-         reply <- Messages.reply_message(message),
-         {:ok, path} <- Compose.boot(reply) do
-      {:redirect, path}
-    else
-      {:error, reason} -> {:error, reason}
-      _ -> {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(
         %{"action" => "edit", "target" => str},
         _token,
         %{user: _user}
       ) do
     with {id, ""} <- Integer.parse(str),
-         %Message{} = message <- Messages.get_message_with_user(id),
+         %Message{} = message <- Messages.get_message(id),
          {:ok, path} <- Compose.boot(message) do
       {:redirect, path}
     else

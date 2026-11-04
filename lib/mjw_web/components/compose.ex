@@ -35,11 +35,6 @@ defmodule MjwWeb.Components.Compose do
      [
        {:div,
         [
-          {:div,
-           [
-             {:label, gettext("Subject")},
-             {:input, nil, type: "text", name: "subject", value: message.subject, class: "long"}
-           ], class: "line"},
           CustomInput.textarea("body", message.body,
             class: "editor",
             placeholder: gettext("Markdown syntax supported")

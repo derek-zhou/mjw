@@ -11,13 +11,13 @@ defmodule Mjw.Defaults do
   def session_ttl() do
     case Application.fetch_env(:mjw, :session_ttl) do
       {:ok, v} -> v
-      # 30.5 days
-      _ -> (30 * 24 + 12) * 3600
+      # 90 days
+      _ -> 90 * 24 * 3600
     end
   end
 
   def remember_key_length() do
-    case Application.fetch_env(:roastidious, :remember_key_length) do
+    case Application.fetch_env(:mjw, :remember_key_length) do
       {:ok, v} -> v
       _ -> 6
     end

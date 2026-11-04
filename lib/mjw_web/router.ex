@@ -13,10 +13,6 @@ defmodule MjwWeb.Router do
     plug :theater_dispatch, registry: MjwWeb.Theaters
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
-  end
-
   scope "/", MjwWeb do
     pipe_through [:browser]
 
@@ -26,13 +22,6 @@ defmodule MjwWeb.Router do
     match :*, "/landing", Landing, nil
     match :*, "/compose/:handle", Compose, nil
     match :*, "/conversation/:user_id", Conversation, nil
-  end
-
-  scope "/api", MjwWeb do
-    pipe_through :api
-
-    options "/", PageController, :preflight
-    post "/", PageController, :post
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
