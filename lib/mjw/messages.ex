@@ -3,7 +3,7 @@ defmodule Mjw.Messages do
   I am the message comtext
   """
 
-  alias Mjw.{Parser, Repo}
+  alias Mjw.Repo
   alias Mjw.Messages.Message
   alias Mjw.Accounts.User
   import Ecto.Query
@@ -75,16 +75,6 @@ defmodule Mjw.Messages do
     |> Repo.all()
     |> Enum.map(&{&1.id, &1})
     |> Map.new()
-  end
-
-  @doc ~S"""
-  preview a message body in html
-  """
-  def preview_body(text) do
-    case parse(text) do
-      :error -> {:error, :markdown_syntax}
-      ast -> {:ok, XmlBuilder.generate(ast, format: :none, empty: :squeezed)}
-    end
   end
 
   @doc ~S"""
@@ -179,13 +169,4 @@ defmodule Mjw.Messages do
 
   def from_me?(%Message{type: @from_me}), do: true
   def from_me?(_), do: false
-
-  defp parse(str) do
-    try do
-      {_, res} = str |> String.trim() |> Parser.parse()
-      res.ast
-    rescue
-      _ -> :error
-    end
-  end
 end

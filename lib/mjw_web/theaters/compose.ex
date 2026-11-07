@@ -21,12 +21,11 @@ defmodule MjwWeb.Compose do
   alias MjwWeb.{Ids, Conversation}
   alias MjwWeb.Compose.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Compose}
-  alias Mjw.{Messages, Defaults}
+  alias Mjw.{Messages, Defaults, MultiMd}
   alias Mjw.Messages.Message
   alias Mjw.Accounts.User
 
   require Logger
-  @idle_timeout 10_000
 
   @impl true
   def previous(), do: MjwWeb.CommonLayout
@@ -93,12 +92,6 @@ defmodule MjwWeb.Compose do
   def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
-  def timeout(%TheaterState{status: :open}), do: Theater.default_timeout()
-
-  @impl true
-  def timeout(_), do: @idle_timeout
-
-  @impl true
   def handle_post(
         %{"action" => "preview", "body" => body},
         flashes,
@@ -157,10 +150,7 @@ defmodule MjwWeb.Compose do
   end
 
   defp preview_mode(%SeatState{} = state, %Message{body: body}) do
-    case Messages.preview_body(body) do
-      {:ok, html} -> %{state | html: html, mode: :preview}
-      _ -> %{state | flash_error: dgettext("error", "Illegal Markdown syntax"), mode: :edit}
-    end
+    %{state | html: MultiMd.text_to_html(body), mode: :preview}
   end
 
   defp do_post(%SeatState{user: user} = flashes, %TheaterState{message: message} = assigns) do

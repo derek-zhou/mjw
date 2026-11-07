@@ -33,7 +33,7 @@ defmodule MjwWeb.Conversation do
   alias MjwWeb.Ids
   alias MjwWeb.Conversation.{TheaterState, SeatState}
   alias MjwWeb.Components.{App, Conversation}
-  alias Mjw.{Accounts, Messages}
+  alias Mjw.{Accounts, Messages, MultiMd}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
 
@@ -60,34 +60,21 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def init_assigns(c_id) do
-    case Accounts.get_user(c_id) do
-      nil ->
-        {:error, :not_found}
-
-      peer ->
-        messages = Messages.all_messages_from(c_id)
-        {:ok, %TheaterState{peer: peer, messages: messages}}
-    end
+  def init_assigns(%User{id: c_id} = peer) do
+    messages = Messages.all_messages_from(c_id)
+    {:ok, %TheaterState{peer: peer, messages: messages}}
   end
 
   @impl true
-  def start(path_info, %{user: user}, _token) do
-    case Integer.parse(List.last(path_info)) do
-      {c_id, ""} ->
-        if user.id == c_id do
-          start_me(~p"/conversation/#{c_id}", c_id)
-        else
-          {:error, :forbidden}
-        end
-
+  def start(path_info) do
+    with {c_id, ""} <- Integer.parse(List.last(path_info)),
+         peer when peer != nil <- Accounts.get_user(c_id) do
+      start_me(~p"/conversation/#{c_id}", c_id)
+    else
       _ ->
         {:error, :not_found}
     end
   end
-
-  @impl true
-  def start(_path_info, _session, _token), do: {:error, :forbidden}
 
   @impl true
   def init_flashes(
@@ -167,11 +154,7 @@ defmodule MjwWeb.Conversation do
 
   defp setup_cursor(flashes, id) do
     %Message{body: body} = Messages.get_message!(id)
-
-    case Messages.preview_body(body) do
-      {:ok, html} -> %{flashes | cursor: id, body: body, html: html}
-      _ -> %{flashes | cursor: id, body: body, html: "Illegal Markdown syntax"}
-    end
+    %{flashes | cursor: id, body: body, html: MultiMd.text_to_html(body)}
   end
 
   defp last_message_to(%User{id: 1}, messages) do
