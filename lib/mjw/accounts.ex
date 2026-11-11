@@ -128,6 +128,18 @@ defmodule Mjw.Accounts do
   end
 
   @doc """
+  return true if it is the host
+  """
+  def is_host?(%User{id: 1}), do: true
+  def is_host?(_), do: false
+
+  @doc """
+  return true if 2 users are the same
+  """
+  def same_user?(%User{id: user_id}, %User{id: user_id}), do: true
+  def same_user?(_, _), do: false
+
+  @doc """
   return all valid conversation ids as a MapSet
   """
   def all_conversation_ids() do

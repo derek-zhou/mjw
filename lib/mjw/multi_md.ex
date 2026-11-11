@@ -55,35 +55,63 @@ defmodule Mjw.MultiMd do
   """
   def text_to_html(text), do: text |> from_text() |> to_html()
 
+  @doc """
+  replace the text as pointed by anchor with the new text
+  """
+  def replace_with(
+        %__MODULE__{segments: segments, htmls: htmls} = editor,
+        text,
+        anchor
+      ) do
+    %{
+      editor
+      | segments: %{segments | anchor => text},
+        htmls: %{htmls | anchor => html(text)}
+    }
+  end
+
+  @doc """
+  insert some text after the anchor. If anchor is nil, insert at the beginning.
+  If anchor is not found, insert it at the end
+  """
   def insert_after(
         %__MODULE__{segments: segments, htmls: htmls, order: order, sequence: sequence} = editor,
         text,
-        key
+        anchor
       ) do
     %{
       editor
       | segments: %{segments | sequence => text},
         htmls: %{htmls | sequence => html(text)},
         sequence: sequence + 1,
-        order: insert_item_after(order, key, sequence)
+        order: insert_item_after(order, anchor, sequence)
     }
   end
 
-  def delete(%__MODULE__{segments: segments, htmls: htmls, order: order} = editor, key) do
+  @doc """
+  delete the text at anchor. no-op if anchor is not found
+  """
+  def delete(%__MODULE__{segments: segments, htmls: htmls, order: order} = editor, anchor) do
     %{
       editor
-      | segments: Map.delete(segments, key),
-        htmls: Map.delete(htmls, key),
-        order: List.delete(order, key)
+      | segments: Map.delete(segments, anchor),
+        htmls: Map.delete(htmls, anchor),
+        order: List.delete(order, anchor)
     }
   end
 
-  def move_up(%__MODULE__{order: order} = editor, key) do
-    %{editor | order: move_value_up(order, key)}
+  @doc """
+  move the text as pointed by anchor up one step in the list
+  """
+  def move_up(%__MODULE__{order: order} = editor, anchor) do
+    %{editor | order: move_value_up(order, anchor)}
   end
 
-  def move_down(%__MODULE__{order: order} = editor, key) do
-    %{editor | order: Enum.reverse(move_value_up(Enum.reverse(order), key))}
+  @doc """
+  move the text as pointed by anchor down one step in the list
+  """
+  def move_down(%__MODULE__{order: order} = editor, anchor) do
+    %{editor | order: Enum.reverse(move_value_up(Enum.reverse(order), anchor))}
   end
 
   defp move_value_up([], _), do: []

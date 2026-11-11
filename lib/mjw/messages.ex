@@ -52,7 +52,17 @@ defmodule Mjw.Messages do
   def get_message(id), do: Repo.get(Message, id)
 
   @doc """
-  return if the message is editable by the user
+  return true if this message is visible by the user
+  """
+  def visible?(%Message{status: @mailed}, %User{id: 1}), do: true
+  def visible?(%Message{status: @mailed, user_id: user_id}, %User{id: user_id}), do: true
+  def visible?(%Message{status: @mailed}, _user), do: false
+  def visible?(%Message{type: @from_me}, %User{id: 1}), do: true
+  def visible?(%Message{type: @from_peer, user_id: user_id}, %User{id: user_id}), do: true
+  def visible?(_message, _user), do: false
+
+  @doc """
+  return true if the message is editable by the user
   """
   def editable?(%Message{status: @mailed}, _user), do: false
   def editable?(%Message{type: @from_me}, %User{id: 1}), do: true
@@ -62,7 +72,7 @@ defmodule Mjw.Messages do
   @doc """
   return all messages within the conversation, omit only body
   """
-  def all_messages_from(c_id) do
+  def all_messages_from(%User{id: c_id}) do
     from(m in Message,
       select: [
         :id,

@@ -41,13 +41,6 @@ defmodule MjwWeb.Conversation do
 
   require Logger
 
-  # the message type in database
-  @from_me 0
-  @from_peer 1
-
-  # the message status in the database
-  @draft 0
-
   @impl true
   def previous(), do: MjwWeb.CommonLayout
 
@@ -62,9 +55,8 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def init_assigns(%User{id: c_id} = peer) do
-    messages = Messages.all_messages_from(c_id)
-    {:ok, %TheaterState{peer: peer, messages: messages}}
+  def init_assigns(peer) do
+    {:ok, %TheaterState{peer: peer, messages: Messages.all_messages_from(peer)}}
   end
 
   @impl true
@@ -80,33 +72,18 @@ defmodule MjwWeb.Conversation do
 
   @impl true
   def init_flashes(
-        %TheaterState{messages: messages},
+        %TheaterState{messages: messages, peer: peer},
         params,
-        %{user: %User{id: 1} = user},
+        %{user: user},
         _token
       ) do
-    cursor = params |> Map.get("cursor", "") |> try_parse_integer()
-    {:ok, setup_cursor(%SeatState{user: user}, cursor, messages)}
-  end
-
-  @impl true
-  def init_flashes(
-        %TheaterState{messages: messages, peer: %User{id: c_id}},
-        params,
-        %{user: %User{id: c_id} = user},
-        _token
-      ) do
-    if Enum.empty?(messages) do
-      # if there is no message, boot the editor
-      {:ok, %SeatState{user: user, editor: %MultiMd{}}}
-    else
+    if Accounts.is_host?(user) || Accounts.same_user?(user, peer) do
       cursor = params |> Map.get("cursor", "") |> try_parse_integer()
-      {:ok, setup_cursor(%SeatState{user: user}, cursor, messages)}
+      {:ok, %SeatState{user: user} |> setup_cursor(cursor, messages) |> maybe_open_editor()}
+    else
+      {:error, :unauthorized}
     end
   end
-
-  @impl true
-  def init_flashes(_theater, _params, _session, _token), do: {:error, :unauthorized}
 
   @impl true
   def handle_post(
@@ -116,14 +93,13 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # change foocus_cursor
-    cursor = try_parse_integer(id_str, cursor)
-    {setup_cursor(flashes, cursor, messages), assigns}
+    {setup_cursor(flashes, try_parse_integer(id_str, cursor), messages), assigns}
   end
 
   @impl true
   def handle_post(%{"action" => "write"}, %SeatState{} = flashes, assigns, _token) do
     # open the editor with a blank slate
-    {%{flashes | editor: %MultiMd{}}, assigns}
+    {%{flashes | editor: %MultiMd{}, edit_cursor: nil}, assigns}
   end
 
   @impl true
@@ -150,19 +126,19 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_post(%{"action" => "save"}, flashes, assigns, _token) do
     # create the draft message then save
-    with {:ok, flashes, assigns} <- do_create_draft(flashes, assigns),
-         {:ok, flashes, assigns} <- do_save_draft(flashes, assigns) do
-      {%{flashes | flash_info: gettext("Message saved")}, assigns}
-    else
-      {:error, flashes, assigns} -> {flashes, assigns}
+    case do_save_draft(flashes, assigns) do
+      {:ok, flashes, assigns} ->
+        {%{flashes | flash_info: gettext("Message saved")}, assigns}
+
+      {:error, flashes, assigns} ->
+        {flashes, assigns}
     end
   end
 
   @impl true
   def handle_post(%{"action" => "send"}, flashes, assigns, _token) do
     # create the draft message, save then send
-    with {:ok, flashes, assigns} <- do_create_draft(flashes, assigns),
-         {:ok, flashes, assigns} <- do_save_draft(flashes, assigns),
+    with {:ok, flashes, assigns} <- do_save_draft(flashes, assigns),
          {:ok, flashes, assigns} <- do_send_draft(flashes, assigns) do
       {%{flashes | flash_info: gettext("Message sent")}, assigns}
     else
@@ -185,6 +161,63 @@ defmodule MjwWeb.Conversation do
     end
   end
 
+  @impl true
+  def handle_post(
+        %{"action" => "insert_after", "value" => text, "name" => str},
+        %SeatState{editor: editor} = flashes,
+        assigns,
+        _token
+      ) do
+    # insert text into the editor
+    {%{flashes | editor: MultiMd.insert_after(editor, text, try_parse_integer(str))}, assigns}
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "replace_with", "value" => text, "name" => str},
+        %SeatState{editor: editor} = flashes,
+        assigns,
+        _token
+      ) do
+    # update text in the editor
+    {%{flashes | editor: MultiMd.replace_with(editor, text, try_parse_integer(str))}, assigns}
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "delete_text", "name" => str},
+        %SeatState{editor: editor} = flashes,
+        assigns,
+        _token
+      ) do
+    # update text in the editor
+    {%{flashes | editor: MultiMd.delete(editor, try_parse_integer(str))}, assigns}
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "move_up", "name" => str},
+        %SeatState{editor: editor} = flashes,
+        assigns,
+        _token
+      ) do
+    # update text in the editor
+    {%{flashes | editor: MultiMd.move_up(editor, try_parse_integer(str))}, assigns}
+  end
+
+  @impl true
+  def handle_post(
+        %{"action" => "move_down", "name" => str},
+        %SeatState{editor: editor} = flashes,
+        assigns,
+        _token
+      ) do
+    # update text in the editor
+    {%{flashes | editor: MultiMd.move_down(editor, try_parse_integer(str))}, assigns}
+  end
+
+  defp try_parse_integer(nil), do: nil
+
   defp try_parse_integer(str) do
     case Integer.parse(str) do
       {int, ""} -> int
@@ -199,26 +232,25 @@ defmodule MjwWeb.Conversation do
     end
   end
 
+  defp maybe_open_editor(%SeatState{focus_cursor: nil} = flashes) do
+    %{flashes | editor: %MultiMd{}, edit_cursor: nil}
+  end
+
+  defp maybe_open_editor(flashes), do: flashes
+
   defp setup_cursor(%SeatState{user: user} = flashes, nil, messages) do
-    case last_message_to(user, messages) do
+    case last_message(user, messages) do
       nil -> %{flashes | focus_cursor: nil, body: nil, html: nil}
       %Message{id: id} -> setup_cursor(flashes, id)
     end
   end
 
-  defp setup_cursor(%SeatState{user: %User{id: 1}} = flashes, cursor, messages) do
-    case Map.get(messages, cursor) do
-      nil -> setup_cursor(flashes, nil, messages)
-      %Message{type: @from_peer, status: @draft} -> setup_cursor(flashes, nil, messages)
-      %Message{id: id} -> setup_cursor(flashes, id)
-    end
-  end
-
-  defp setup_cursor(%SeatState{} = flashes, cursor, messages) do
-    case Map.get(messages, cursor) do
-      nil -> setup_cursor(flashes, nil, messages)
-      %Message{type: @from_me, status: @draft} -> setup_cursor(flashes, nil, messages)
-      %Message{id: id} -> setup_cursor(flashes, id)
+  defp setup_cursor(%SeatState{user: user} = flashes, cursor, messages) do
+    with %Message{id: id} = message <- Map.get(messages, cursor),
+         true <- Messages.visible?(message, user) do
+      setup_cursor(flashes, id)
+    else
+      _ -> setup_cursor(flashes, nil, messages)
     end
   end
 
@@ -227,50 +259,14 @@ defmodule MjwWeb.Conversation do
     %{flashes | focus_cursor: id, body: body, html: MultiMd.text_to_html(body)}
   end
 
-  defp last_message_to(%User{id: 1}, messages) do
+  defp last_message(user, messages) do
     keys = messages |> Map.keys() |> Enum.sort(:desc)
 
     Enum.find_value(keys, nil, fn cursor ->
-      case Map.get(messages, cursor) do
-        %Message{type: @from_peer, status: @draft} -> nil
-        %Message{type: @from_peer} = message -> message
-        _ -> nil
-      end
+      message = Map.get(messages, cursor)
+      if Messages.visible?(message, user), do: message, else: nil
     end)
   end
-
-  defp last_message_to(_peer, messages) do
-    keys = messages |> Map.keys() |> Enum.sort(:desc)
-
-    Enum.find_value(keys, nil, fn cursor ->
-      case Map.get(messages, cursor) do
-        %Message{type: @from_me, status: @draft} -> nil
-        %Message{type: @from_me} = message -> message
-        _ -> nil
-      end
-    end)
-  end
-
-  defp do_create_draft(%SeatState{editor: nil} = flashes, assigns) do
-    {:error, %{flashes | flash_error: dgettext("error", "Internal error")}, assigns}
-  end
-
-  defp do_create_draft(
-         %SeatState{user: user, editor: editor, edit_cursor: nil} = flashes,
-         %TheaterState{peer: peer, messages: messages} = assigns
-       ) do
-    body = MultiMd.to_text(editor)
-
-    case Messages.create_draft(body, user, peer) do
-      {:ok, %Message{id: id} = message} ->
-        {:ok, %{flashes | edit_cursor: id}, %{assigns | messages: %{messages | id => message}}}
-
-      {:error, reason} ->
-        {:error, %{flashes | flash_error: inspect(reason)}, assigns}
-    end
-  end
-
-  defp do_create_draft(flashes, assigns), do: {:ok, flashes, assigns}
 
   defp do_delete_draft(%SeatState{edit_cursor: nil} = flashes, assigns) do
     {:ok, %{flashes | editor: nil}, assigns}
@@ -284,6 +280,19 @@ defmodule MjwWeb.Conversation do
       {:ok, _message} ->
         {:ok, %{flashes | editor: nil, edit_cursor: nil},
          %{assigns | messages: Map.delete(messages, cursor)}}
+
+      {:error, reason} ->
+        {:error, %{flashes | flash_error: inspect(reason)}, assigns}
+    end
+  end
+
+  defp do_save_draft(
+         %SeatState{user: user, editor: editor, edit_cursor: nil} = flashes,
+         %TheaterState{peer: peer, messages: messages} = assigns
+       ) do
+    case Messages.create_draft(MultiMd.to_text(editor), user, peer) do
+      {:ok, %Message{id: id} = message} ->
+        {:ok, %{flashes | edit_cursor: id}, %{assigns | messages: Map.put(messages, id, message)}}
 
       {:error, reason} ->
         {:error, %{flashes | flash_error: inspect(reason)}, assigns}
