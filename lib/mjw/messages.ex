@@ -52,10 +52,12 @@ defmodule Mjw.Messages do
   def get_message(id), do: Repo.get(Message, id)
 
   @doc """
-  return if the message is editable
+  return if the message is editable by the user
   """
-  def editable?(%Message{status: @mailed}), do: false
-  def editable?(_), do: true
+  def editable?(%Message{status: @mailed}, _user), do: false
+  def editable?(%Message{type: @from_me}, %User{id: 1}), do: true
+  def editable?(%Message{type: @from_peer, user_id: user_id}, %User{id: user_id}), do: true
+  def editable?(_message, _user), do: false
 
   @doc """
   return all messages within the conversation, omit only body
@@ -80,17 +82,19 @@ defmodule Mjw.Messages do
   @doc ~S"""
   create a draft on behalf of user
   """
-  def create_draft(%Message{user_id: user_id} = m, %User{id: 1}) do
-    new_draft(m, @from_me, user_id)
+  def create_draft(body, %User{id: 1}, %User{id: user_id}) do
+    new_draft(body, @from_me, user_id)
   end
 
-  def create_draft(%Message{user_id: nil} = m, %User{id: user_id}) do
-    new_draft(m, @from_peer, user_id)
+  def create_draft(body, %User{id: user_id}, %User{id: user_id}) do
+    new_draft(body, @from_peer, user_id)
   end
 
-  defp new_draft(m, type, user_id) do
-    m
-    |> Message.changeset(%{type: type, user_id: user_id, status: @draft})
+  def create_draft(_body, _user, _peer), do: {:error, :unauthorized}
+
+  defp new_draft(body, type, user_id) do
+    %Message{}
+    |> Message.changeset(%{type: type, user_id: user_id, status: @draft, body: body})
     |> Repo.insert(returning: true)
   end
 
@@ -138,13 +142,13 @@ defmodule Mjw.Messages do
   @doc ~S"""
   post a message
   """
-  def post_message(%Message{type: @from_me, status: @draft} = m, %User{id: 1}) do
+  def send_draft(%Message{type: @from_me, status: @draft} = m, %User{id: 1}) do
     m
     |> Message.changeset(%{status: @mailed})
     |> Repo.update()
   end
 
-  def post_message(
+  def send_draft(
         %Message{type: @from_peer, user_id: user_id, status: @draft} = m,
         %User{id: user_id}
       ) do
@@ -153,7 +157,7 @@ defmodule Mjw.Messages do
     |> Repo.update()
   end
 
-  def post_message(_m, _user), do: {:error, :forbidden}
+  def send_draft(_m, _user), do: {:error, :forbidden}
 
   @doc """
   move all messages under one user to another user

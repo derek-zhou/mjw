@@ -55,19 +55,6 @@ defmodule Mjw.MultiMd do
   """
   def text_to_html(text), do: text |> from_text() |> to_html()
 
-  def prepend(
-        %__MODULE__{segments: segments, htmls: htmls, order: order, sequence: sequence} = editor,
-        text
-      ) do
-    %{
-      editor
-      | segments: %{segments | sequence => text},
-        htmls: %{htmls | sequence => html(text)},
-        sequence: sequence + 1,
-        order: [sequence | order]
-    }
-  end
-
   def insert_after(
         %__MODULE__{segments: segments, htmls: htmls, order: order, sequence: sequence} = editor,
         text,
@@ -104,6 +91,7 @@ defmodule Mjw.MultiMd do
   defp move_value_up([front, key | rest], key), do: [key, front | rest]
   defp move_value_up([front | rest], key), do: [front | move_value_up(rest, key)]
 
+  defp insert_item_after(list, nil, item), do: [item | list]
   defp insert_item_after([], _anchor, item), do: [item]
   defp insert_item_after([head | rest], head, item), do: [head, item | rest]
 

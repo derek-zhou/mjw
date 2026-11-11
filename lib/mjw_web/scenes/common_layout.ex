@@ -6,9 +6,7 @@ defmodule MjwWeb.CommonLayout do
   use MjwWeb, :scene
 
   alias Multiplex.{Html, Scene, CustomContainer}
-  alias MjwWeb.{Ids, Compose}
-  alias Mjw.Messages.Message
-  alias Mjw.{Accounts, Messages}
+  alias MjwWeb.Ids
   alias Mjw.Accounts.User
 
   defstruct template: nil,
@@ -18,64 +16,6 @@ defmodule MjwWeb.CommonLayout do
   def handle_load(_arg, _params, _token, session) do
     {:ok, %__MODULE__{user: session[:user]}}
   end
-
-  @impl true
-  def handle_post(
-        %{"action" => "compose", "conversation_id" => str},
-        _token,
-        %{user: _user}
-      ) do
-    with {user_id, ""} <- Integer.parse(str),
-         %User{} = user <- Accounts.get_user(user_id),
-         {:ok, path} <- Compose.boot(%Message{user_id: user_id, user: user}) do
-      {:redirect, path}
-    else
-      {:error, reason} -> {:error, reason}
-      _ -> {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{"action" => "compose"},
-        _token,
-        %{user: %User{id: user_id} = user}
-      ) do
-    case Compose.boot(%Message{user_id: user_id, user: user}) do
-      {:ok, path} -> {:redirect, path}
-      error -> error
-    end
-  end
-
-  @impl true
-  def handle_post(%{"action" => "compose"}, token, _session) do
-    user = Accounts.create_user!()
-    Accounts.update(token, user: user)
-
-    case Compose.boot(%Message{user_id: user.id, user: user}) do
-      {:ok, path} -> {:redirect, path}
-      error -> error
-    end
-  end
-
-  @impl true
-  def handle_post(
-        %{"action" => "edit", "target" => str},
-        _token,
-        %{user: _user}
-      ) do
-    with {id, ""} <- Integer.parse(str),
-         %Message{} = message <- Messages.get_message(id),
-         {:ok, path} <- Compose.boot(message) do
-      {:redirect, path}
-    else
-      {:error, reason} -> {:error, reason}
-      _ -> {:error, :bad_request}
-    end
-  end
-
-  @impl true
-  def handle_post(_params, _token, _session), do: {:error, :bad_request}
 
   @impl true
   def render(assigns) do
