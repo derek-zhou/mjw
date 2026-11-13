@@ -347,8 +347,7 @@ defmodule MjwWeb.Conversation do
       "_title" => conversation_title(user, peer),
       Ids.flash_info_div() => App.flash(:info, info),
       Ids.flash_error_div() => App.flash(:error, error),
-      Ids.header_toolbar() => App.header_toolbar(peer.id),
-      Ids.inner_content() => Conversation.conversation_page(peer, user, messages, cursor, html)
+      "_" => Conversation.conversation_page(peer, user, messages, cursor, html)
     }
   end
 

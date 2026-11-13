@@ -5,17 +5,19 @@ defmodule MjwWeb.Components.Landing do
   alias Multiplex.{CustomAction, CustomContainer}
 
   def landing_page() do
-    CustomContainer.shadow(
-      Ids.landing_container(),
-      [~p"/css/common.css", ~p"/css/landing.css"],
-      {:div, landing_container(), class: "landing-container"}
-    )
+    {:div,
+     CustomContainer.shadow(
+       Ids.landing_container(),
+       [~p"/css/common.css", ~p"/css/landing.css"],
+       {:div, landing_container(), class: "landing-container"},
+       class: ["pane", "pane1of1"]
+     ), class: "viewport"}
   end
 
   def landing_container() do
     [
       {:section, landing_hero(), class: "landing-section landing-hero"},
-      {:section, what_is_fedmail(), class: "landing-section"},
+      {:section, what_is_dmail(), class: "landing-section"},
       {:section, what_it_cannot_do(), class: "landing-section"},
       {:section, call_to_action(), class: "landing-section"}
     ]
@@ -26,51 +28,55 @@ defmodule MjwWeb.Components.Landing do
       {:h1, gettext("Mails Just Work")},
       {:h3,
        [
-         {:span, gettext("This is ")},
-         {:a, gettext("FedMail"),
-          href: "https://blog.roastidio.us/posts/form_entered_direct_mail/"},
-         {:span, gettext(", an EMail replacement")}
+         {:span, gettext("This is an ")},
+         {:a, "DMail", href: "https://blog.roastidio.us/posts/form_entered_direct_mail/"},
+         {:span, gettext("instance")}
        ]},
       {:h4, gettext("Friendly to human and hostile to robots")},
-      {:h4, [gettext("This instance is owned by: "), "Derek"]}
+      {:h4,
+       [
+         gettext("This instance is owned by: "),
+         {:a, gettext("Derek"), href: "https://blog.3qin.us/"}
+       ]}
     ]
   end
 
-  defp what_is_fedmail() do
+  defp what_is_dmail() do
     [
-      {:h3, gettext("Have a one-on-one coversation")},
+      {:h3, gettext("Have an one-on-one coversation with me")},
       {:ul,
        [
-         {:li, gettext("You don't need anything else to have a conversation with me.")},
-         {:li, gettext("You need to host your own instance so others can write to you.")},
-         {:li, gettext("If you have your own instance, you will also own all your data.")}
+         {:li, gettext("Write your message here in the browser.")},
+         {:li, gettext("Read my replies here too.")},
+         {:li, gettext("There is no intermediatry and onlookers.")},
+         {:li, gettext("I own this domain name, this instance, and all the data.")},
+         {:li, gettext("If you host your own instance, others can write to you too.")}
        ]}
     ]
   end
 
   defp what_it_cannot_do() do
     [
-      {:h3, gettext("Things that are purposedly left out:")},
+      {:h3, gettext("Things that are purposely left out:")},
       {:ul,
        [
          {:li, gettext("Sending attachments. Send links instead.")},
          {:li, gettext("Writing to multiple recipients. Write to them seperately.")},
-         {:li, gettext("Composing arbitrary HTML mail. Limited Markdown formating only.")},
-         {:li, gettext("Automatic mail handling via API. Don't be a robot!")}
+         {:li, gettext("Composing arbitrary HTML message. A subset of Markdown only.")},
+         {:li, gettext("Automatic messages handling. Don't be a robot!")}
        ]}
     ]
   end
 
   defp call_to_action() do
     [
-      {:h1, gettext("Fed up with EMail? try FedMail!")},
+      {:h1, gettext("Fed up with EMail? try DMail!")},
       {:h4,
        [
          {:a,
           [
             gettext("Write"),
-            CustomAction.stash("action", "compose"),
-            CustomAction.post(~p"/common")
+            CustomAction.stash("action", "join")
           ]},
          gettext(" to me here!")
        ]},
@@ -79,7 +85,7 @@ defmodule MjwWeb.Components.Landing do
          {:a, gettext("Contribute"), href: ""},
          gettext(" to MJW, the implementation by me!")
        ]},
-      {:h4, gettext("Write your own FedMail implementation!")}
+      {:h4, gettext("Write your own DMail implementation!")}
     ]
   end
 end

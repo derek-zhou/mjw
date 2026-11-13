@@ -3,22 +3,6 @@ defmodule MjwWeb.Ids do
   Common String ids across modules
   """
 
-  # used in common_layout
-  def flash_info_div, do: "flash-info-div"
-
-  def flash_error_div, do: "flash-error-div"
-
-  def page_header, do: "page-header"
-
-  def inner_content, do: "inner-content"
-
-  def page_footer, do: "page-footer"
-
-  def header_toolbar, do: "header_toolbar"
-
-  # used in compose and config
-  def dialog_container, do: "dialog-container"
-
   # used in landing
   def landing_container, do: "landing-container"
 
@@ -33,6 +17,10 @@ defmodule MjwWeb.Ids do
   def conversation_list, do: "conversation-list"
 
   # used in conversation
+  def flash_info_div, do: "flash-info-div"
+
+  def flash_error_div, do: "flash-error-div"
+
   def mail_list, do: "mail-list"
 
   def message_head_div(id), do: "message-head-#{id}"

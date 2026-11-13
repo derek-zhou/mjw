@@ -4,9 +4,16 @@ defmodule MjwWeb.Landing do
   """
 
   use MjwWeb, :scene
-  alias MjwWeb.Ids
-
+  alias Mjw.Accounts
+  alias Mjw.Accounts.User
   alias MjwWeb.Components.Landing
+
+  @impl true
+  def handle_post(%{"action" => "join"}, token, _session) do
+    %User{id: user_id} = user = Accounts.create_user!()
+    Accounts.update(token, user: user)
+    {:redirect, ~p"/conversation/#{user_id}"}
+  end
 
   @impl true
   def previous(), do: MjwWeb.CommonLayout
@@ -14,8 +21,8 @@ defmodule MjwWeb.Landing do
   @impl true
   def render(_) do
     %{
-      "_title" => gettext("Welcome to Derek's FedMail instance"),
-      Ids.inner_content() => Landing.landing_page()
+      "_title" => gettext("Welcome to Derek's DMail instance"),
+      "_" => Landing.landing_page()
     }
   end
 end
