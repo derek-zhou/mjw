@@ -32,9 +32,8 @@ defmodule MjwWeb.Conversation do
   """
 
   use MjwWeb, :theater
-  alias MjwWeb.Ids
   alias MjwWeb.Conversation.{TheaterState, SeatState}
-  alias MjwWeb.Components.{App, Conversation}
+  alias MjwWeb.Components.Conversation
   alias Mjw.{Accounts, Messages, MultiMd}
   alias Mjw.Accounts.User
   alias Mjw.Messages.Message
@@ -334,20 +333,10 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def render(%{
-        peer: peer,
-        user: user,
-        focus_cursor: cursor,
-        html: html,
-        messages: messages,
-        flash_info: info,
-        flash_error: error
-      }) do
+  def render(%{peer: peer, user: user} = assigns) do
     %{
       "_title" => conversation_title(user, peer),
-      Ids.flash_info_div() => App.flash(:info, info),
-      Ids.flash_error_div() => App.flash(:error, error),
-      "_" => Conversation.conversation_page(peer, user, messages, cursor, html)
+      "_" => Conversation.conversation_page(assigns)
     }
   end
 
