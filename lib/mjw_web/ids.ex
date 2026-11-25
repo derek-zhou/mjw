@@ -15,9 +15,11 @@ defmodule MjwWeb.Ids do
 
   def editor_pane, do: "editor-pane"
 
-  def message_head_div(id), do: "message-head-#{id}"
+  def message_item(id), do: "message-item-#{id}"
 
-  def message_text_div(id), do: "message-text-#{id}"
+  def preview_text(id), do: "preview-text-#{id}"
 
-  def message_children_div(id), do: "message-children-#{id}"
+  def editor_segment(id), do: "editor-segment-#{id}"
+
+  def editor_segment_text(id), do: "editor-segment-text-#{id}"
 end

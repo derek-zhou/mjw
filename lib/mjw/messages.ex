@@ -17,17 +17,14 @@ defmodule Mjw.Messages do
   @mailed 1
 
   @doc """
+  list all conversations, order by last host visible message updated timestamp
   """
-  def last_conversation_id() do
-    user_id =
-      from(m in Message, select: m.user_id)
-      |> where([m], m.status != @draft or m.type != @from_peer)
-      |> order_by([m], desc: m.id)
-      |> limit(1)
-      |> Repo.one()
-
-    # fallback to 1
-    user_id || 1
+  def list_conversations() do
+    from(m in Message, select: m.user_id)
+    |> where([m], m.status != @draft or m.type != @from_peer)
+    |> group_by([m], m.user_id)
+    |> order_by([m], desc: fragment("max(?)", m.updated_at))
+    |> Repo.all()
   end
 
   @doc """

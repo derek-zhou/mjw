@@ -5,6 +5,7 @@ defmodule MjwWeb.PageController do
 
   alias Mjw.Accounts.User
   alias Mjw.Messages
+  import Multiplex.Plugs, only: [update_session: 2]
 
   def index(conn, _params) do
     case Map.fetch(get_session(conn), :user) do
@@ -12,8 +13,12 @@ defmodule MjwWeb.PageController do
         redirect(conn, to: ~p"/landing")
 
       {:ok, %User{id: 1}} ->
-        user_id = Messages.last_conversation_id()
-        redirect(conn, to: ~p"/conversation/#{user_id}")
+        conversations = Messages.list_conversations()
+        first = if conversations == [], do: 1, else: hd(conversations)
+
+        conn
+        |> update_session(conversations: conversations)
+        |> redirect(to: ~p"/conversation/#{first}")
 
       {:ok, %User{id: user_id}} ->
         redirect(conn, to: ~p"/conversation/#{user_id}")

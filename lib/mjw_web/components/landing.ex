@@ -73,11 +73,12 @@ defmodule MjwWeb.Components.Landing do
       {:h1, gettext("Fed up with EMail? try DMail!")},
       {:h4,
        [
-         {:a,
+         {:button,
           [
             gettext("Write"),
-            CustomAction.stash("action", "join")
-          ]},
+            CustomAction.stash("action", "join"),
+            CustomAction.post()
+          ], class: "button"},
          gettext(" to me here!")
        ]},
       {:h4,

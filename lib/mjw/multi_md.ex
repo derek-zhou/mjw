@@ -11,6 +11,8 @@ defmodule Mjw.MultiMd do
     htmls: %{},
     # the order of keys
     order: [],
+    # the cursor position
+    cursor: 0,
     # auto-inc sequence id used as key
     sequence: 0
   ]
@@ -20,6 +22,15 @@ defmodule Mjw.MultiMd do
   @doc """
   build a new MultiMd from markdown texts
   """
+  def from_text("") do
+    %__MODULE__{
+      segments: %{0 => ""},
+      htmls: %{0 => ""},
+      order: [0],
+      sequence: 1
+    }
+  end
+
   def from_text(text) do
     texts = String.split(text)
     count = Enum.count(texts)
@@ -56,62 +67,86 @@ defmodule Mjw.MultiMd do
   def text_to_html(text), do: text |> from_text() |> to_html()
 
   @doc """
-  replace the text as pointed by anchor with the new text
+  set the cursor location. If new cursor location is illegal, keep the old one.
   """
-  def replace_with(
-        %__MODULE__{segments: segments, htmls: htmls} = editor,
-        text,
-        anchor
-      ) do
-    %{
-      editor
-      | segments: %{segments | anchor => text},
-        htmls: %{htmls | anchor => html(text)}
-    }
+  def set_cursor(%__MODULE__{segments: segments} = editor, cursor) do
+    cond do
+      Map.has_key?(segments, cursor) -> %{editor | cursor: cursor}
+      true -> editor
+    end
   end
 
   @doc """
-  insert some text after the anchor. If anchor is nil, insert at the beginning.
-  If anchor is not found, insert it at the end
+  replace the text as pointed by the cursor with the new text.
+  If the new text is blank, and if the segment is not the only one, delate the segment
+  """
+  def replace_with(editor, text \\ "")
+
+  def replace_with(%__MODULE__{cursor: nil} = editor, _text), do: editor
+
+  def replace_with(
+        %__MODULE__{segments: segments, htmls: htmls, cursor: cursor, order: order} = editor,
+        text
+      ) do
+    text = String.trim(text)
+
+    cond do
+      text != "" ->
+        %{editor | segments: %{segments | cursor => text}, htmls: %{htmls | cursor => html(text)}}
+
+      order == [cursor] ->
+        %{editor | segments: %{segments | cursor => ""}, htmls: %{htmls | cursor => ""}}
+
+      true ->
+        %{
+          editor
+          | segments: Map.delete(segments, cursor),
+            htmls: Map.delete(htmls, cursor),
+            order: List.delete(order, cursor),
+            cursor: nil
+        }
+    end
+  end
+
+  @doc """
+  insert a blank segment after the cursor, and set cursor at the new segment. If cursor is not
+  found, insert at the end
   """
   def insert_after(
-        %__MODULE__{segments: segments, htmls: htmls, order: order, sequence: sequence} = editor,
-        text,
-        anchor
+        %__MODULE__{
+          segments: segments,
+          htmls: htmls,
+          order: order,
+          sequence: sequence,
+          cursor: cursor
+        } = editor
       ) do
     %{
       editor
-      | segments: %{segments | sequence => text},
-        htmls: %{htmls | sequence => html(text)},
+      | segments: Map.put(segments, sequence, ""),
+        htmls: Map.put(htmls, sequence, ""),
         sequence: sequence + 1,
-        order: insert_item_after(order, anchor, sequence)
+        order: insert_item_after(order, cursor, sequence),
+        cursor: sequence
     }
   end
 
   @doc """
-  delete the text at anchor. no-op if anchor is not found
+  move the text as pointed by cursor up one step in the list
   """
-  def delete(%__MODULE__{segments: segments, htmls: htmls, order: order} = editor, anchor) do
-    %{
-      editor
-      | segments: Map.delete(segments, anchor),
-        htmls: Map.delete(htmls, anchor),
-        order: List.delete(order, anchor)
-    }
+  def move_up(%__MODULE__{cursor: nil} = editor), do: editor
+
+  def move_up(%__MODULE__{order: order, cursor: cursor} = editor) do
+    %{editor | order: move_value_up(order, cursor)}
   end
 
   @doc """
-  move the text as pointed by anchor up one step in the list
+  move the text as pointed by cursor down one step in the list
   """
-  def move_up(%__MODULE__{order: order} = editor, anchor) do
-    %{editor | order: move_value_up(order, anchor)}
-  end
+  def move_down(%__MODULE__{cursor: nil} = editor), do: editor
 
-  @doc """
-  move the text as pointed by anchor down one step in the list
-  """
-  def move_down(%__MODULE__{order: order} = editor, anchor) do
-    %{editor | order: Enum.reverse(move_value_up(Enum.reverse(order), anchor))}
+  def move_down(%__MODULE__{order: order, cursor: cursor} = editor) do
+    %{editor | order: Enum.reverse(move_value_up(Enum.reverse(order), cursor))}
   end
 
   defp move_value_up([], _), do: []
@@ -119,12 +154,12 @@ defmodule Mjw.MultiMd do
   defp move_value_up([front, key | rest], key), do: [key, front | rest]
   defp move_value_up([front | rest], key), do: [front | move_value_up(rest, key)]
 
-  defp insert_item_after(list, nil, item), do: [item | list]
-  defp insert_item_after([], _anchor, item), do: [item]
+  defp insert_item_after([], _cursor, item), do: [item]
   defp insert_item_after([head | rest], head, item), do: [head, item | rest]
 
-  defp insert_item_after([head | rest], anchor, item),
-    do: [head | insert_after(rest, anchor, item)]
+  defp insert_item_after([head | rest], cursor, item) do
+    [head | insert_item_after(rest, cursor, item)]
+  end
 
   defp html(text) do
     case parse(text) do

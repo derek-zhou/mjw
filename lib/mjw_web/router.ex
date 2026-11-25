@@ -21,7 +21,7 @@ defmodule MjwWeb.Router do
 
     match :*, "/common", CommonLayout, nil
     match :*, "/landing", Landing, nil
-    match :*, "/conversation/:user_id", Conversation, nil
+    match :*, "/conversation/:c_id", Conversation, nil
   end
 
   scope "/dashboard" do
