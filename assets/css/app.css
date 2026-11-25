@@ -2,6 +2,10 @@ html {
     line-height: 1.5;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+body {
+    margin: 0;
+    background-color: whitesmoke;
+}
 .progress-bar {
     /*
      * a progress bar is created by the js on the fly
@@ -24,11 +28,17 @@ html {
      * the viewport contains 1 or more panes
      */
     position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
 }
 .pane {
-    background-color: whitesmoke;
     margin-left: auto;
     margin-right: auto;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
     max-width: 640px;
 }
 .pane:first-child {
@@ -43,6 +53,59 @@ html {
      */
     display: none;
 }
+.pane .section {
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    row-gap: 0.5rem;
+}
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    line-height: 1.25;
+}
+.action-bar .button {
+    color: blue;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+.toolbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.25rem;
+    padding-top: 0.5rem;
+}
+.toolbar .button {
+    display: inline-block;
+    flex: none;
+    appearance: none;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: bold;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    background-color: darkorchid;
+    color: white;
+}
+.toolbar .button.convenient {
+    background-color: springgreen;
+}
+.toolbar .button.danger {
+    background-color: crimson;
+}
 @media (min-width: 801px) {
     /*
      * display upto 2 panes, side by side
@@ -53,6 +116,7 @@ html {
 	 */
 	display: flow-root;
 	max-width: 800px;
+	width: 100%;
     }
     .pane.pane1of2,
     .pane.pane2of2 {

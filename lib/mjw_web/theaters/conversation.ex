@@ -75,14 +75,14 @@ defmodule MjwWeb.Conversation do
     cond do
       Accounts.is_host?(user) ->
         {:ok,
-         %{flashes | user: user}
+         %{flashes | user: user, flash_info: nil, flash_error: nil}
          |> init_cursor(messages)
          |> add_iterator(session, peer.id)
          |> maybe_open_editor()}
 
       Accounts.same_user?(user, peer) ->
         {:ok,
-         %{flashes | user: user}
+         %{flashes | user: user, flash_info: nil, flash_error: nil}
          |> init_cursor(messages)
          |> maybe_open_editor()}
 

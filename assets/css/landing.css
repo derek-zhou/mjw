@@ -7,17 +7,9 @@ span {
     white-space: nowrap;
 }
 .button {
-    display: inline-block;
-    flex: none;
-    appearance: none;
-    white-space: nowrap;
-    border-radius: 0.25rem;
-    text-align: center;
-    font-size: 0.875rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: darkorchid;
-    cursor: pointer;
+    color: blue;
+    font-style: inherit;
+    font-weight: inherit;
 }
 .landing-container {
     border-radius: 0.25rem;

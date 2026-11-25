@@ -3,10 +3,14 @@
     line-height: 1.5;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+.section {
+    width: 100%;
+}
 input[type=text] {
     border-radius: 0.25rem;
     border-width: 1px;
     border-color: lightslategray;
+    background-color: white;
     line-height: 1.625;
 }
 textarea {
@@ -16,6 +20,7 @@ textarea {
     resize: none;
     box-sizing: border-box;
     border-color: lightslategray;
+    background-color: white;
     height: 5rem;
     padding: 0.25rem;
     width: 100%;
@@ -24,27 +29,24 @@ textarea {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: end;
     column-gap: 0.25rem;
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
 }
 .toolbar .button {
     display: inline-block;
     flex: none;
     appearance: none;
     white-space: nowrap;
-    border-radius: 0.25rem;
     text-align: center;
     font-size: 0.875rem;
     font-weight: bold;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 0rem;
+    padding-bottom: 0.25rem;
     text-transform: uppercase;
     line-height: 1.25rem;
-    background-color: darkorchid;
-    color: white;
 }
 .toolbar .button.convenient {
     background-color: springgreen;

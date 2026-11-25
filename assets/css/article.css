@@ -9,6 +9,17 @@
     visibility: visible;
     line-height: 1.375;
 }
+.html-container {
+    width: 100%;
+    display: flow-root;
+    border-radius: 0.25rem;
+    background-color: white;
+    padding-top: 0.5rem;
+    paddding-bottom: 0.5rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    min-height: 1rem;
+}
 .highlighted-fragment {
     background-color: gainsboro;
 }

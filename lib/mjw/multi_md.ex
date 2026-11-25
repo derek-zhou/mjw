@@ -27,6 +27,7 @@ defmodule Mjw.MultiMd do
       segments: %{0 => ""},
       htmls: %{0 => ""},
       order: [0],
+      cursor: 0,
       sequence: 1
     }
   end
