@@ -25,7 +25,9 @@ defmodule MjwWeb.Conversation.SeatState do
     :html,
     # the previous and next conversation id
     :previous,
-    :next
+    :next,
+    # whether the editor hold the same content as the draft
+    editor_clean?: true
   ]
 end
 
@@ -76,8 +78,8 @@ defmodule MjwWeb.Conversation do
       Accounts.is_host?(user) ->
         {:ok,
          %{flashes | user: user, flash_info: nil, flash_error: nil}
-         |> init_cursor(messages)
          |> add_iterator(session, peer.id)
+         |> init_cursor(messages)
          |> maybe_open_editor()}
 
       Accounts.same_user?(user, peer) ->
@@ -110,13 +112,13 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_post(%{"action" => "write"}, %SeatState{} = flashes, assigns, _token) do
     # open the editor with a blank slate
-    {%{flashes | editor: MultiMd.from_text(""), draft: nil}, assigns}
+    {%{flashes | editor: MultiMd.from_text(""), editor_clean?: true, draft: nil}, assigns}
   end
 
   @impl true
   def handle_post(%{"action" => "discard"}, %SeatState{} = flashes, assigns, _token) do
     # discard the editor content
-    {%{flashes | editor: nil, draft: nil}, assigns}
+    {%{flashes | editor: nil}, assigns}
   end
 
   @impl true
@@ -169,7 +171,7 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # insert text into the editor
-    {%{flashes | editor: MultiMd.insert_after(editor)}, assigns}
+    {%{flashes | editor: MultiMd.insert_after(editor), editor_clean?: false}, assigns}
   end
 
   @impl true
@@ -180,7 +182,7 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # update text in the editor
-    {%{flashes | editor: MultiMd.replace_with(editor, text)}, assigns}
+    {%{flashes | editor: MultiMd.replace_with(editor, text), editor_clean?: false}, assigns}
   end
 
   @impl true
@@ -191,7 +193,7 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # update text in the editor
-    {%{flashes | editor: MultiMd.move_up(editor)}, assigns}
+    {%{flashes | editor: MultiMd.move_up(editor), editor_clean?: false}, assigns}
   end
 
   @impl true
@@ -202,7 +204,7 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # update text in the editor
-    {%{flashes | editor: MultiMd.move_down(editor)}, assigns}
+    {%{flashes | editor: MultiMd.move_down(editor), editor_clean?: false}, assigns}
   end
 
   defp try_parse_integer(nil), do: nil
@@ -222,20 +224,35 @@ defmodule MjwWeb.Conversation do
   end
 
   defp maybe_open_editor(%SeatState{editor: nil, cursor: nil} = flashes) do
-    %{flashes | editor: MultiMd.from_text(""), draft: nil}
+    %{flashes | editor: MultiMd.from_text(""), editor_clean?: true, draft: nil}
   end
 
   defp maybe_open_editor(flashes), do: flashes
 
-  defp setup_flashes(%SeatState{user: user} = flashes, %Message{id: cursor} = message) do
+  defp setup_flashes(
+         %SeatState{user: user, editor: editor} = flashes,
+         %Message{id: cursor} = message
+       ) do
     cond do
-      Messages.editable?(message, user) ->
+      Messages.editable?(message, user) && editor == nil ->
         %Message{body: body} = draft = Messages.get_message!(cursor)
-        %{flashes | cursor: cursor, draft: draft, editor: MultiMd.from_text(body)}
+        editor = MultiMd.from_text(body)
+        html = MultiMd.to_html(editor)
+
+        %{
+          flashes
+          | cursor: cursor,
+            draft: draft,
+            body: body,
+            html: html,
+            editor: editor,
+            editor_clean?: true
+        }
 
       Messages.visible?(message, user) ->
         %Message{body: body} = Messages.get_message!(cursor)
-        %{flashes | cursor: cursor, editor: nil, body: body, html: MultiMd.text_to_html(body)}
+        html = MultiMd.text_to_html(body)
+        %{flashes | cursor: cursor, body: body, html: html}
 
       true ->
         %{flashes | flash_error: dgettext("error", "Message not found")}
@@ -276,11 +293,17 @@ defmodule MjwWeb.Conversation do
     case Messages.delete_draft(draft, user) do
       {:ok, %Message{id: ^cursor}} ->
         messages = Map.delete(messages, cursor)
-        {:ok, %{flashes | editor: nil, draft: nil, cursor: nil}, %{assigns | messages: messages}}
+
+        flashes =
+          %{flashes | editor: nil}
+          |> init_cursor(messages)
+          |> maybe_open_editor()
+
+        {:ok, flashes, %{assigns | messages: messages}}
 
       {:ok, %Message{id: cursor}} ->
         messages = Map.delete(messages, cursor)
-        {:ok, %{flashes | editor: nil, draft: nil}, %{assigns | messages: messages}}
+        {:ok, %{flashes | editor: nil}, %{assigns | messages: messages}}
 
       {:error, reason} ->
         {:error, %{flashes | flash_error: inspect(reason)}, assigns}
@@ -293,7 +316,8 @@ defmodule MjwWeb.Conversation do
        ) do
     case Messages.create_draft(MultiMd.to_text(editor), user, peer) do
       {:ok, %Message{id: id} = message} ->
-        {:ok, %{flashes | draft: message}, %{assigns | messages: Map.put(messages, id, message)}}
+        assigns = %{assigns | messages: Map.put(messages, id, message)}
+        {:ok, %{flashes | draft: message, editor: editor, editor_clean?: true}, assigns}
 
       {:error, reason} ->
         {:error, %{flashes | flash_error: inspect(reason)}, assigns}
@@ -301,13 +325,23 @@ defmodule MjwWeb.Conversation do
   end
 
   defp do_save_draft(
-         %SeatState{user: user, editor: editor, draft: draft} = flashes,
+         %SeatState{user: user, editor: editor, draft: draft, cursor: cursor} = flashes,
          %TheaterState{messages: messages} = assigns
        ) do
-    case Messages.update_draft(draft, user, MultiMd.to_text(editor)) do
-      {:ok, %Message{id: cursor} = message} ->
-        messages = Map.put(messages, cursor, message)
-        {:ok, %{flashes | draft: message}, %{assigns | messages: messages}}
+    body = MultiMd.to_text(editor)
+    html = MultiMd.to_html(editor)
+
+    case Messages.update_draft(draft, user, body) do
+      {:ok, %Message{id: ^cursor} = message} ->
+        assigns = %{assigns | messages: Map.put(messages, cursor, message)}
+
+        {:ok,
+         %{flashes | draft: message, editor: editor, editor_clean?: true, body: body, html: html},
+         assigns}
+
+      {:ok, %Message{id: id} = message} ->
+        assigns = %{assigns | messages: Map.put(messages, id, message)}
+        {:ok, %{flashes | draft: message, editor: editor, editor_clean?: true}, assigns}
 
       {:error, reason} ->
         {:error, %{flashes | flash_error: inspect(reason)}, assigns}
@@ -321,7 +355,7 @@ defmodule MjwWeb.Conversation do
     case Messages.send_draft(draft, user) do
       {:ok, %Message{id: cursor, body: body} = message} ->
         html = MultiMd.text_to_html(body)
-        flashes = %{flashes | editor: nil, draft: nil, cursor: cursor, body: body, html: html}
+        flashes = %{flashes | editor: nil, cursor: cursor, body: body, html: html}
         {:ok, flashes, %{assigns | messages: Map.put(messages, cursor, message)}}
 
       {:error, reason} ->
@@ -339,12 +373,16 @@ defmodule MjwWeb.Conversation do
     }
   end
 
-  defp conversation_title(%User{id: 1}, %User{id: user_id}) do
-    ["user(#{user_id})", gettext("'s conversation with me")]
+  defp conversation_title(%User{id: 1}, %User{id: 1}) do
+    gettext("my conversation with myself")
   end
 
-  defp conversation_title(%User{id: user_id}, _) do
-    ["user(#{user_id})", gettext("'s conversation with the host")]
+  defp conversation_title(%User{id: 1}, %User{id: user_id}) do
+    [gettext("my conversation with "), "user(#{user_id})"]
+  end
+
+  defp conversation_title(_, _) do
+    gettext("my conversation with the host")
   end
 
   defp add_iterator(%SeatState{} = flashes, %{conversations: conversations}, cursor) do

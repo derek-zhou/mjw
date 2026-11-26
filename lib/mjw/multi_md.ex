@@ -33,14 +33,15 @@ defmodule Mjw.MultiMd do
   end
 
   def from_text(text) do
-    texts = String.split(text)
+    texts = String.split(text, "\n\n")
     count = Enum.count(texts)
 
     %__MODULE__{
       segments: list_to_map(texts),
       htmls: texts |> Enum.map(&html/1) |> list_to_map(),
       order: Enum.map(0..(count - 1), & &1),
-      sequence: count
+      sequence: count,
+      cursor: count - 1
     }
   end
 
@@ -99,13 +100,11 @@ defmodule Mjw.MultiMd do
         %{editor | segments: %{segments | cursor => ""}, htmls: %{htmls | cursor => ""}}
 
       true ->
-        %{
-          editor
-          | segments: Map.delete(segments, cursor),
-            htmls: Map.delete(htmls, cursor),
-            order: List.delete(order, cursor),
-            cursor: nil
-        }
+        segments = Map.delete(segments, cursor)
+        htmls = Map.delete(htmls, cursor)
+        order = List.delete(order, cursor)
+        cursor = find_legal_key(segments, cursor - 1) || hd(order)
+        %{editor | segments: segments, htmls: htmls, order: order, cursor: cursor}
     end
   end
 
@@ -160,6 +159,12 @@ defmodule Mjw.MultiMd do
 
   defp insert_item_after([head | rest], cursor, item) do
     [head | insert_item_after(rest, cursor, item)]
+  end
+
+  defp find_legal_key(_map, -1), do: nil
+
+  defp find_legal_key(map, key) do
+    if Map.has_key?(map, key), do: key, else: find_legal_key(map, key - 1)
   end
 
   defp html(text) do

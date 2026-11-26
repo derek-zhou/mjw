@@ -51,6 +51,7 @@ defmodule MjwWeb.Components.Conversation do
 
   def conversation_page(%{
         editor: editor,
+        editor_clean?: editor_clean?,
         flash_info: info,
         flash_error: error,
         previous: previous,
@@ -65,7 +66,7 @@ defmodule MjwWeb.Components.Conversation do
         flash_error(error),
         action_bar(false, previous, next),
         message_editor(editor),
-        editor_toolbar(editor)
+        editor_toolbar(editor, editor_clean?)
       ], class: ["pane", "pane1of1"]}, class: "viewport"}
   end
 
@@ -74,6 +75,7 @@ defmodule MjwWeb.Components.Conversation do
         flash_error: error,
         user: user,
         editor: editor,
+        editor_clean?: editor_clean?,
         order: order,
         messages: messages,
         cursor: cursor,
@@ -90,7 +92,7 @@ defmodule MjwWeb.Components.Conversation do
           flash_error(error),
           action_bar(false, previous, next),
           message_editor(editor),
-          editor_toolbar(editor)
+          editor_toolbar(editor, editor_clean?)
         ], class: ["pane", "pane1of2"]},
        {:div, message_list(user, order, messages, cursor, html), class: ["pane", "pane2of2"]}
      ], class: "viewport"}
@@ -122,7 +124,7 @@ defmodule MjwWeb.Components.Conversation do
            CustomAction.stash("message_id", id),
            CustomAction.post()
          ], class: item_classes},
-        maybe_show_html(on_cursor? && !is_draft?, html, id)
+        maybe_show_html(on_cursor?, html, id)
       ],
       class: "message-item"
     )
@@ -144,8 +146,7 @@ defmodule MjwWeb.Components.Conversation do
     CustomContainer.shadow(
       Ids.preview_text(id),
       [~p"/css/common.css", ~p"/css/article.css"],
-      if(show?, do: html),
-      class: "user-content"
+      if(show?, do: {:div, html, class: "html-container"})
     )
   end
 
@@ -187,7 +188,7 @@ defmodule MjwWeb.Components.Conversation do
      ], class: "action-bar"}
   end
 
-  defp editor_toolbar(%MultiMd{cursor: cursor, segments: segments, order: order}) do
+  defp editor_toolbar(%MultiMd{cursor: cursor, segments: segments, order: order}, editor_clean?) do
     save_button = action_button(gettext("save"), "save")
     send_button = action_button(gettext("send"), "send")
     close_button = danger_button(gettext("close"), "discard")
@@ -196,7 +197,7 @@ defmodule MjwWeb.Components.Conversation do
 
     {:div,
      [
-       unless(empty?, do: if(cursor, do: save_button, else: send_button)),
+       unless(empty?, do: if(editor_clean?, do: send_button, else: save_button)),
        if(empty?, do: delete_button, else: close_button)
      ], class: "toolbar"}
   end
