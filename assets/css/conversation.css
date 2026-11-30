@@ -1,34 +1,36 @@
 :host {
     visibility: visible;
 }
-a {
-    cursor: pointer;
-    color: rgb(147 51 234);
+.section {
+    width: 100%;
 }
-a:focus, a:hover {
-    color: rgb(75 85 99);
+.section.unselected {
+    border-width: 4px;
+    border-bottom-style: dashed;
+    border-bottom-color: darkorchid;
+    border-top-color: antiquewhite;
+    border-left-color: antiquewhite;
+    border-right-color: antiquewhite;
+}
+.section.selected {
+    border-width: 4px;
+    border-style: double;
+    border-radius: 0.25rem;
+    border-color: darkorchid;
 }
 .message-head {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
+    background-color: antiquewhite;
+    padding: 0.25rem;
 }
-.message-subject {
-    flex-grow: 1;
+.message-head.mailed::before {
+    content: "✉";
 }
-.message-subject .unread{
-    font-weight: 700;
+.message-head.draft::before {
+    content: "📝";
 }
-.message-from {
-    overflow: hidden;
-    width: 10rem;
+.message-head.from-me {
+    text-align: right;
 }
-.message-date {
-    overflow: hidden;
-    width: 10rem;    
-}
-.message-list {
-    margin-left: 0.5rem;
-    border-left-width: 4px;
-    border-color: rgb(202 138 4);
+.message-head.from-other {
+    text-align: left;
 }

@@ -120,14 +120,19 @@ defmodule MjwWeb.Components.Conversation do
         {:div,
          [
            {:"local-date", date_string(date)},
+           if(from_me?, do: gettext(", I wrote:"), else: gettext(", they wrote:")),
            CustomAction.stash("action", "pick"),
            CustomAction.stash("message_id", id),
            CustomAction.post()
          ], class: item_classes},
         maybe_show_html(on_cursor?, html, id)
       ],
-      class: "message-item"
+      class: section_classes(on_cursor?)
     )
+  end
+
+  defp section_classes(on_cursor?) do
+    add_cursor_class(["section"], on_cursor?)
   end
 
   defp item_classes(is_draft?, from_me?) do
@@ -136,11 +141,14 @@ defmodule MjwWeb.Components.Conversation do
     |> add_direction_class(from_me?)
   end
 
-  defp add_draft_class(classes, false), do: classes
+  defp add_draft_class(classes, false), do: ["mailed" | classes]
   defp add_draft_class(classes, true), do: ["draft" | classes]
 
   defp add_direction_class(classes, false), do: ["from-other" | classes]
-  defp add_direction_class(classes, true), do: ["from-other" | classes]
+  defp add_direction_class(classes, true), do: ["from-me" | classes]
+
+  defp add_cursor_class(classes, false), do: ["unselected" | classes]
+  defp add_cursor_class(classes, true), do: ["selected" | classes]
 
   defp maybe_show_html(show?, html, id) do
     CustomContainer.shadow(
