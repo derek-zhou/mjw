@@ -11,11 +11,6 @@
 msgid ""
 msgstr ""
 
-#: lib/mjw_web/components/landing.ex:87
-#, elixir-autogen, elixir-format
-msgid " to MJW, the implementation by me!"
-msgstr ""
-
 #: lib/mjw_web/components/landing.ex:82
 #, elixir-autogen, elixir-format
 msgid " to me here!"
@@ -39,11 +34,6 @@ msgstr ""
 #: lib/mjw_web/components/landing.ex:65
 #, elixir-autogen, elixir-format
 msgid "Composing arbitrary HTML message. A subset of Markdown only."
-msgstr ""
-
-#: lib/mjw_web/components/landing.ex:86
-#, elixir-autogen, elixir-format
-msgid "Contribute"
 msgstr ""
 
 #: lib/mjw_web/components/landing.ex:39
@@ -196,12 +186,12 @@ msgstr ""
 msgid "send"
 msgstr ""
 
-#: lib/mjw_web/components/conversation.ex:195
+#: lib/mjw_web/components/landing.ex:87
 #, elixir-autogen, elixir-format
-msgid "▶"
+msgid " MJW, the implementation by me!"
 msgstr ""
 
-#: lib/mjw_web/components/conversation.ex:193
+#: lib/mjw_web/components/landing.ex:86
 #, elixir-autogen, elixir-format
-msgid "◀"
+msgid "Get"
 msgstr ""

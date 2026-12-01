@@ -190,9 +190,9 @@ defmodule MjwWeb.Components.Conversation do
   defp action_bar(editor_closed?, previous, next) do
     {:div,
      [
-       navi_button(gettext("◀"), previous),
+       navi_button("◀", previous),
        action_button(gettext("Write a new letter"), editor_closed? && "write"),
-       navi_button(gettext("▶"), next)
+       navi_button("▶", next)
      ], class: "action-bar"}
   end
 

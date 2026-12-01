@@ -11,197 +11,187 @@ msgstr ""
 "Language: zh\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: lib/mjw_web/components/landing.ex:87
-#, elixir-autogen, elixir-format
-msgid " to MJW, the implementation by me!"
-msgstr ""
-
 #: lib/mjw_web/components/landing.ex:82
 #, elixir-autogen, elixir-format
 msgid " to me here!"
-msgstr ""
+msgstr "给我！"
 
 #: lib/mjw_web/components/conversation.ex:123
 #, elixir-autogen, elixir-format
 msgid ", I wrote:"
-msgstr ""
+msgstr "，我写道："
 
 #: lib/mjw_web/components/conversation.ex:123
 #, elixir-autogen, elixir-format
 msgid ", they wrote:"
-msgstr ""
+msgstr "，他写道："
 
 #: lib/mjw_web/components/landing.ex:66
 #, elixir-autogen, elixir-format
 msgid "Automatic messages handling. Don't be a robot!"
-msgstr ""
+msgstr "自动化信件处理。别让自己变成机器人！"
 
 #: lib/mjw_web/components/landing.ex:65
 #, elixir-autogen, elixir-format
 msgid "Composing arbitrary HTML message. A subset of Markdown only."
-msgstr ""
-
-#: lib/mjw_web/components/landing.ex:86
-#, elixir-autogen, elixir-format
-msgid "Contribute"
-msgstr ""
+msgstr "用任意HTML语法写信。这里只支持部分Markdown语法。"
 
 #: lib/mjw_web/components/landing.ex:39
 #, elixir-autogen, elixir-format
 msgid "Derek"
-msgstr ""
+msgstr "周溱"
 
 #: lib/mjw_web/theaters/conversation.ex:149
 #, elixir-autogen, elixir-format
 msgid "Draft deleted"
-msgstr ""
+msgstr "草稿已删除"
 
 #: lib/mjw_web/theaters/conversation.ex:128
 #, elixir-autogen, elixir-format
 msgid "Draft saved"
-msgstr ""
+msgstr "草稿已存档"
 
 #: lib/mjw_web/components/landing.ex:73
 #, elixir-autogen, elixir-format
 msgid "Fed up with EMail? try DMail!"
-msgstr ""
+msgstr "受不了EMail了吗？用DMail！"
 
 #: lib/mjw_web/components/landing.ex:35
 #, elixir-autogen, elixir-format
 msgid "Friendly to human and hostile to robots"
-msgstr ""
+msgstr "对人友好，给机器人难堪"
 
 #: lib/mjw_web/components/landing.ex:46
 #, elixir-autogen, elixir-format
 msgid "Have an one-on-one coversation with me"
-msgstr ""
+msgstr "跟我一对一的对话"
 
 #: lib/mjw_web/components/landing.ex:52
 #, elixir-autogen, elixir-format
 msgid "I own this domain name, this instance, and all the data."
-msgstr ""
+msgstr "我拥有这个域名，这个实例，和这上面所有的数据。"
 
 #: lib/mjw_web/components/landing.ex:53
 #, elixir-autogen, elixir-format
 msgid "If you host your own instance, others can write to you too."
-msgstr ""
+msgstr "如果你拥有自己的实例，那么别人也能跟你写信。"
 
 #: lib/mjw_web/components/landing.ex:28
 #, elixir-autogen, elixir-format
 msgid "Mails Just Work"
-msgstr ""
+msgstr "写信就好"
 
 #: lib/mjw_web/theaters/conversation.ex:139
 #, elixir-autogen, elixir-format
 msgid "Message sent"
-msgstr ""
+msgstr "信已投递"
 
 #: lib/mjw_web/components/landing.ex:50
 #, elixir-autogen, elixir-format
 msgid "Read my replies here too."
-msgstr ""
+msgstr "在这里还可以读我的回信。"
 
 #: lib/mjw_web/components/landing.ex:63
 #, elixir-autogen, elixir-format
 msgid "Sending attachments. Send links instead."
-msgstr ""
+msgstr "发附件。但可以发链接。"
 
 #: lib/mjw_web/components/landing.ex:51
 #, elixir-autogen, elixir-format
 msgid "There is no intermediatry and onlookers."
-msgstr ""
+msgstr "没有中间人，没有旁观者。"
 
 #: lib/mjw_web/components/landing.ex:60
 #, elixir-autogen, elixir-format
 msgid "Things that are purposely left out:"
-msgstr ""
+msgstr "故意不实现的功能："
 
 #: lib/mjw_web/components/landing.ex:38
 #, elixir-autogen, elixir-format
 msgid "This instance is owned by: "
-msgstr ""
+msgstr "这个实例是属于："
 
 #: lib/mjw_web/components/landing.ex:31
 #, elixir-autogen, elixir-format
 msgid "This is an "
-msgstr ""
+msgstr "这是一个"
 
 #: lib/mjw_web/scenes/landing.ex:24
 #, elixir-autogen, elixir-format
 msgid "Welcome to Derek's DMail instance"
-msgstr ""
+msgstr "欢迎访问周溱的DMail实例"
 
 #: lib/mjw_web/components/landing.ex:78
 #, elixir-autogen, elixir-format
 msgid "Write"
-msgstr ""
+msgstr "写信"
 
 #: lib/mjw_web/components/conversation.ex:194
 #, elixir-autogen, elixir-format
 msgid "Write a new letter"
-msgstr ""
+msgstr "从头写信"
 
 #: lib/mjw_web/components/landing.ex:49
 #, elixir-autogen, elixir-format
 msgid "Write your message here in the browser."
-msgstr ""
+msgstr "不离开浏览器写信。"
 
 #: lib/mjw_web/components/landing.ex:89
 #, elixir-autogen, elixir-format
 msgid "Write your own DMail implementation!"
-msgstr ""
+msgstr "写你自己的DMail程序！"
 
 #: lib/mjw_web/components/landing.ex:64
 #, elixir-autogen, elixir-format
 msgid "Writing to multiple recipients. Write to them seperately."
-msgstr ""
+msgstr "同时写给多人。给他们单独写呀。"
 
 #: lib/mjw_web/components/conversation.ex:202
 #, elixir-autogen, elixir-format
 msgid "close"
-msgstr ""
+msgstr "关闭"
 
 #: lib/mjw_web/components/conversation.ex:203
 #, elixir-autogen, elixir-format
 msgid "delete"
-msgstr ""
+msgstr "删除"
 
 #: lib/mjw_web/components/landing.ex:33
 #, elixir-autogen, elixir-format
 msgid "instance"
-msgstr ""
+msgstr "实例"
 
 #: lib/mjw_web/theaters/conversation.ex:381
 #, elixir-autogen, elixir-format
 msgid "my conversation with "
-msgstr ""
+msgstr "我和客人的对话"
 
 #: lib/mjw_web/theaters/conversation.ex:377
 #, elixir-autogen, elixir-format
 msgid "my conversation with myself"
-msgstr ""
+msgstr "我和自己的对话"
 
 #: lib/mjw_web/theaters/conversation.ex:385
 #, elixir-autogen, elixir-format
 msgid "my conversation with the host"
-msgstr ""
+msgstr "我和此间主人的对话"
 
 #: lib/mjw_web/components/conversation.ex:200
 #, elixir-autogen, elixir-format
 msgid "save"
-msgstr ""
+msgstr "存档"
 
 #: lib/mjw_web/components/conversation.ex:201
 #, elixir-autogen, elixir-format
 msgid "send"
-msgstr ""
+msgstr "发送"
 
-#: lib/mjw_web/components/conversation.ex:195
-#, elixir-autogen, elixir-format
-msgid "▶"
-msgstr ""
+#: lib/mjw_web/components/landing.ex:87
+#, elixir-autogen, elixir-format, fuzzy
+msgid " MJW, the implementation by me!"
+msgstr "MJW，我自己写的程序"
 
-#: lib/mjw_web/components/conversation.ex:193
+#: lib/mjw_web/components/landing.ex:86
 #, elixir-autogen, elixir-format
-msgid "◀"
-msgstr ""
+msgid "Get"
+msgstr "下载"
