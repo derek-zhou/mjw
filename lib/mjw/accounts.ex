@@ -175,7 +175,14 @@ defmodule Mjw.Accounts do
   def move_sessions(from, to) do
     Session
     |> where([l], l.user_id == ^from)
-    |> Repo.update_all(set: [user_id: to])
+    |> Repo.all()
+    |> Enum.each(fn %Session{key: token} = session ->
+      ETS.delete(@ets_sessions, token)
+
+      session
+      |> Session.changeset(%{user_id: to})
+      |> Repo.updater()
+    end)
   end
 
   @doc """

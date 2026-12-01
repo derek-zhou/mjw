@@ -16,10 +16,10 @@ config :mjw, Mjw.Repo,
 config :mjw, MjwWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  url: [host: "mjw.3qin.us", scheme: "https", port: 443],
+  url: [host: "mjw.3qin.us", scheme: "http", port: 4001],
   http: [
-    ip: {127, 0, 0, 1},
-    port: 4000
+    ip: {0, 0, 0, 0},
+    port: 4001
   ],
   check_origin: false,
   code_reloader: true,
