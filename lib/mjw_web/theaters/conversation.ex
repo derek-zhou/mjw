@@ -105,7 +105,7 @@ defmodule MjwWeb.Conversation do
       {setup_flashes(flashes, message), assigns}
     else
       _ ->
-        {%{flashes | flash_error: dgettext("error", "Message not found")}, assigns}
+        {%{flashes | flash_error: dgettext("errors", "Message not found")}, assigns}
     end
   end
 
@@ -255,7 +255,7 @@ defmodule MjwWeb.Conversation do
         %{flashes | cursor: cursor, body: body, html: html}
 
       true ->
-        %{flashes | flash_error: dgettext("error", "Message not found")}
+        %{flashes | flash_error: dgettext("errors", "Message not found")}
     end
   end
 
