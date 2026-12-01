@@ -76,7 +76,7 @@ defmodule MjwWeb.Components.Landing do
          {:button,
           [
             gettext("Write"),
-            CustomAction.stash("action", "join"),
+            CustomAction.stash("action", "write"),
             CustomAction.post()
           ], class: "button"},
          gettext(" to me here!")

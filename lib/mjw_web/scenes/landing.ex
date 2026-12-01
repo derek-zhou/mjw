@@ -9,7 +9,12 @@ defmodule MjwWeb.Landing do
   alias MjwWeb.Components.Landing
 
   @impl true
-  def handle_post(%{"action" => "join"}, token, _session) do
+  def handle_post(%{"action" => "write"}, _token, %{user: %User{id: user_id}}) do
+    {:redirect, ~p"/conversation/#{user_id}"}
+  end
+
+  @impl true
+  def handle_post(%{"action" => "write"}, token, _session) do
     %User{id: user_id} = user = Accounts.create_user!()
     Accounts.update(token, user: user)
     {:redirect, ~p"/conversation/#{user_id}"}
