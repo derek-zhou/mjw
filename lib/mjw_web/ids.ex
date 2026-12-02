@@ -3,6 +3,9 @@ defmodule MjwWeb.Ids do
   Common String ids across modules
   """
 
+  # panes
+  def pane(id), do: "pane-#{id}"
+
   # used in landing
   def landing_container, do: "landing-container"
 

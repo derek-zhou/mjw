@@ -40,13 +40,16 @@ defmodule MjwWeb.Components.Conversation do
       }) do
     # 1 pane, just message lists
     {:div,
-     {:div,
-      [
-        flash_info(info),
-        flash_error(error),
-        action_bar(true, previous, next),
-        message_list(user, order, messages, cursor, html)
-      ], class: ["pane", "pane1of1"]}, class: "viewport"}
+     CustomContainer.splice(
+       Ids.pane(0),
+       [
+         flash_info(info),
+         flash_error(error),
+         action_bar(true, previous, next),
+         message_list(user, order, messages, cursor, html)
+       ],
+       class: ["pane", "pane1of1"]
+     ), class: "viewport"}
   end
 
   def conversation_page(%{
@@ -58,13 +61,16 @@ defmodule MjwWeb.Components.Conversation do
       }) do
     # 1 pane, just message editor
     {:div,
-     {:div,
-      [
-        flash_info(info),
-        flash_error(error),
-        message_editor(editor),
-        editor_toolbar(editor, editor_clean?)
-      ], class: ["pane", "pane1of1"]}, class: "viewport"}
+     CustomContainer.splice(
+       Ids.pane(0),
+       [
+         flash_info(info),
+         flash_error(error),
+         message_editor(editor),
+         editor_toolbar(editor, editor_clean?)
+       ],
+       class: ["pane", "pane1of1"]
+     ), class: "viewport"}
   end
 
   def conversation_page(%{
@@ -83,18 +89,24 @@ defmodule MjwWeb.Components.Conversation do
     # 2 panes, editor and message list
     {:div,
      [
-       {:div,
-        [
-          flash_info(info),
-          flash_error(error),
-          message_editor(editor),
-          editor_toolbar(editor, editor_clean?)
-        ], class: ["pane", "pane1of2"]},
-       {:div,
-        [
-          action_bar(false, previous, next),
-          message_list(user, order, messages, cursor, html)
-        ], class: ["pane", "pane2of2"]}
+       CustomContainer.splice(
+         Ids.pane(0),
+         [
+           flash_info(info),
+           flash_error(error),
+           message_editor(editor),
+           editor_toolbar(editor, editor_clean?)
+         ],
+         class: ["pane", "pane1of2"]
+       ),
+       CustomContainer.splice(
+         Ids.pane(1),
+         [
+           action_bar(false, previous, next),
+           message_list(user, order, messages, cursor, html)
+         ],
+         class: ["pane", "pane2of2"]
+       )
      ], class: "viewport"}
   end
 
