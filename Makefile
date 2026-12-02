@@ -8,7 +8,7 @@ TARGET=_build/$(MIX_ENV)/rel/$(RELEASE_NAME)_$(RELEASE_TAG)
 
 release:
 	-rm -rf _build/$(MIX_ENV)/rel/$(RELEASE_NAME)
-	@MIX_ENV=$(MIX_ENV) mix release
+	@MIX_ENV=$(MIX_ENV) mix deploy
 
 .PHONY: release
 

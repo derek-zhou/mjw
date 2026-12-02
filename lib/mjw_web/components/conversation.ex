@@ -271,7 +271,8 @@ defmodule MjwWeb.Components.Conversation do
            text,
            CustomAction.stash("action", "replace_with"),
            CustomAction.post()
-         ]
+         ],
+	 autofocus: true
        ),
        segment_toolbar()
      ]}
