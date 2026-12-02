@@ -18,5 +18,5 @@ $(TARGET): release
 
 production: $(TARGET)
 	cd _build/$(MIX_ENV)/rel
-	cp -a $(RELEASE_NAME)_$(RELEASE_TAG) /var/app/stow/
+	rsync -rptgoDzb $(RELEASE_NAME)_$(RELEASE_TAG) /var/app/stow/
 #	find $(RELEASE_NAME)_$(RELEASE_TAG)/ -depth -print | cpio -oaLV | ssh -C roastidio.us 'cpio -imd -D /var/app/stow'

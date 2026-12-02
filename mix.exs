@@ -39,16 +39,17 @@ defmodule Mjw.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "~> 1.8.5"},
+      {:phoenix, "~> 1.8.17"},
       {:phoenix_ecto, "~> 4.5"},
-      {:ecto_sql, "~> 3.14"},
+      {:ecto_sql, "~> 3.15"},
       {:postgrex, ">= 0.0.0"},
+      {:ecto_psql_extras, "~> 0.8.8"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.13"},
+      {:bandit, "~> 1.15"},
       {:md, "~> 0.13.1"},
       {:multipart, "~> 0.6.0"},
       {:multiplex, path: "../multiplex", override: true}

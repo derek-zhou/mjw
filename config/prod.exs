@@ -8,11 +8,6 @@ config :mjw, Mjw.Repo,
   pool_size: 10
 
 config :mjw, MjwWeb.Endpoint,
-  url: [host: "mjw.3qin.us", scheme: "https", port: 443],
-  http: [
-    ip: {127, 0, 0, 1},
-    port: 4000
-  ],
   server: true,
   check_origin: true,
   code_reloader: false,

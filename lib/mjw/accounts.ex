@@ -181,7 +181,7 @@ defmodule Mjw.Accounts do
 
       session
       |> Session.changeset(%{user_id: to})
-      |> Repo.updater()
+      |> Repo.update()
     end)
   end
 

@@ -94,6 +94,11 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
+  def init_flashes(_flashes, _assigns, _params, _session, _token) do
+    {:error, :unauthorized}
+  end
+
+  @impl true
   def handle_post(
         %{"action" => "pick", "message_id" => id_str},
         %SeatState{} = flashes,
