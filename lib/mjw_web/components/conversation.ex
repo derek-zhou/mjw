@@ -54,17 +54,14 @@ defmodule MjwWeb.Components.Conversation do
         editor_clean?: editor_clean?,
         flash_info: info,
         flash_error: error,
-        previous: previous,
-        next: next,
         order: []
       }) do
-    # 1 pane, just message lists
+    # 1 pane, just message editor
     {:div,
      {:div,
       [
         flash_info(info),
         flash_error(error),
-        action_bar(false, previous, next),
         message_editor(editor),
         editor_toolbar(editor, editor_clean?)
       ], class: ["pane", "pane1of1"]}, class: "viewport"}
@@ -90,11 +87,14 @@ defmodule MjwWeb.Components.Conversation do
         [
           flash_info(info),
           flash_error(error),
-          action_bar(false, previous, next),
           message_editor(editor),
           editor_toolbar(editor, editor_clean?)
         ], class: ["pane", "pane1of2"]},
-       {:div, message_list(user, order, messages, cursor, html), class: ["pane", "pane2of2"]}
+       {:div,
+        [
+          action_bar(false, previous, next),
+          message_list(user, order, messages, cursor, html)
+        ], class: ["pane", "pane2of2"]}
      ], class: "viewport"}
   end
 
