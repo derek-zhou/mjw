@@ -135,7 +135,7 @@ defmodule Mjw.Messages do
   end
 
   def update_draft(
-        %Message{type: @from_me, status: @draft, user_id: user_id} = m,
+        %Message{type: @from_peer, status: @draft, user_id: user_id} = m,
         %User{id: user_id},
         body
       ) do
