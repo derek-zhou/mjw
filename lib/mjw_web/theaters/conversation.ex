@@ -54,6 +54,20 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
+  def pre_flight(_path_info, %{user: %User{id: 1}}, _token), do: :ok
+
+  @impl true
+  def pre_flight(path_info, %{user: %User{id: user_id}}, _token) do
+    case Integer.parse(List.last(path_info)) do
+      {^user_id, ""} -> :ok
+      _ -> {:error, :forbidden}
+    end
+  end
+
+  @impl true
+  def pre_flight(_path_info, _session, _token), do: {:error, :forbidden}
+
+  @impl true
   def start(path_info) do
     with {c_id, ""} <- Integer.parse(List.last(path_info)),
          peer when peer != nil <- Accounts.get_user(c_id) do
@@ -165,7 +179,11 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # set the cursor at location
-    {%{flashes | editor: MultiMd.set_cursor(editor, try_parse_integer(str))}, assigns}
+    if editor do
+      {%{flashes | editor: MultiMd.set_cursor(editor, try_parse_integer(str))}, assigns}
+    else
+      {flashes, assigns}
+    end
   end
 
   @impl true
@@ -176,7 +194,11 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # insert text into the editor
-    {%{flashes | editor: MultiMd.insert_after(editor), editor_clean?: false}, assigns}
+    if editor do
+      {%{flashes | editor: MultiMd.insert_after(editor), editor_clean?: false}, assigns}
+    else
+      {flashes, assigns}
+    end
   end
 
   @impl true
@@ -187,7 +209,11 @@ defmodule MjwWeb.Conversation do
         _token
       ) do
     # update text in the editor
-    {%{flashes | editor: MultiMd.replace_with(editor, text), editor_clean?: false}, assigns}
+    if editor do
+      {%{flashes | editor: MultiMd.replace_with(editor, text), editor_clean?: false}, assigns}
+    else
+      {flashes, assigns}
+    end
   end
 
   @impl true
@@ -197,8 +223,12 @@ defmodule MjwWeb.Conversation do
         assigns,
         _token
       ) do
-    # update text in the editor
-    {%{flashes | editor: MultiMd.move_up(editor), editor_clean?: false}, assigns}
+    # move text in the editor
+    if editor do
+      {%{flashes | editor: MultiMd.move_up(editor), editor_clean?: false}, assigns}
+    else
+      {flashes, assigns}
+    end
   end
 
   @impl true
@@ -208,8 +238,12 @@ defmodule MjwWeb.Conversation do
         assigns,
         _token
       ) do
-    # update text in the editor
-    {%{flashes | editor: MultiMd.move_down(editor), editor_clean?: false}, assigns}
+    # move text in the editor
+    if editor do
+      {%{flashes | editor: MultiMd.move_down(editor), editor_clean?: false}, assigns}
+    else
+      {flashes, assigns}
+    end
   end
 
   defp try_parse_integer(nil), do: nil

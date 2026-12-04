@@ -52,7 +52,10 @@ defmodule Mjw.MixProject do
       {:bandit, "~> 1.15"},
       {:md, "~> 0.13.1"},
       {:multipart, "~> 0.6.0"},
-      {:multiplex, path: "../multiplex", override: true}
+      {:multiplex, path: "../multiplex", override: true},
+      {:hackney, path: "../hackney", override: true},
+      {:floki, ">= 0.33.0"},
+      {:httpoison, "~> 3.0"}
     ]
   end
 

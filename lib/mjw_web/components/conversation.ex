@@ -272,7 +272,7 @@ defmodule MjwWeb.Components.Conversation do
            CustomAction.stash("action", "replace_with"),
            CustomAction.post()
          ],
-	 autofocus: true
+         autofocus: true
        ),
        segment_toolbar()
      ]}
