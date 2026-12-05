@@ -66,6 +66,12 @@ defmodule MjwWeb.WaitingRoom do
   end
 
   @impl true
+  def cleanup(_assigns) do
+    Remark.cleanup()
+    :terminate
+  end
+
+  @impl true
   def init_flashes(
         flashes,
         %TheaterState{host: %User{id: user_id}, status: :ini},

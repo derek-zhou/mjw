@@ -32,6 +32,14 @@ defmodule Mjw.Remark do
   end
 
   @doc """
+  cleanup the upload dir
+  """
+  def cleanup() do
+    upload_dir = Path.join(upload_dir(), to_string(:erlang.pid_to_list(self())))
+    File.rm_rf(upload_dir)
+  end
+
+  @doc """
   update the message in a list of remarks
   """
   def update([], _mid, _msg), do: []
