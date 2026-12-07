@@ -32,6 +32,15 @@ defmodule Mjw.Remark do
   end
 
   @doc """
+  initialize the upload dir
+  """
+  def init() do
+    upload_dir = Path.join(upload_dir(), to_string(:erlang.pid_to_list(self())))
+    File.rm_rf(upload_dir)
+    File.mkdir_p(upload_dir)
+  end
+
+  @doc """
   cleanup the upload dir
   """
   def cleanup() do
@@ -275,5 +284,5 @@ defmodule Mjw.Remark do
   def local_name(version, "image", "jpeg"), do: "#{version}.jpg"
   def local_name(version, _, _), do: "#{version}.bin"
 
-  defp upload_dir(), do: Path.join([:code.priv_dir(:roastidious), "static", "uploads"])
+  defp upload_dir(), do: Path.join([:code.priv_dir(:mjw), "static", "uploads"])
 end

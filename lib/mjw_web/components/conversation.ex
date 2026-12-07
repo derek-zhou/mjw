@@ -3,28 +3,10 @@ defmodule MjwWeb.Components.Conversation do
 
   alias Mjw.{Accounts, Messages, MultiMd}
   alias Mjw.Messages.Message
+  alias Mjw.Accounts.User
   alias MjwWeb.Ids
+  alias MjwWeb.Components.Misc
   alias Multiplex.{CustomContainer, CustomAction, CustomInput}
-
-  defp flash_info(inner) do
-    div = {:div, [inner, CustomAction.clear(Ids.flash_info_div())], class: "alert alert-info"}
-
-    CustomContainer.shadow(
-      Ids.flash_info_div(),
-      [~p"/css/common.css", ~p"/css/alert.css"],
-      if(inner, do: div)
-    )
-  end
-
-  defp flash_error(inner) do
-    div = {:div, [inner, CustomAction.clear(Ids.flash_error_div())], class: "alert alert-error"}
-
-    CustomContainer.shadow(
-      Ids.flash_error_div(),
-      [~p"/css/common.css", ~p"/css/alert.css"],
-      if(inner, do: div)
-    )
-  end
 
   def conversation_page(%{
         user: user,
@@ -43,9 +25,9 @@ defmodule MjwWeb.Components.Conversation do
      CustomContainer.splice(
        Ids.pane(0),
        [
-         flash_info(info),
-         flash_error(error),
-         action_bar(true, previous, next),
+         Misc.flash_info(info),
+         Misc.flash_error(error),
+         action_bar(true, previous, next, user),
          message_list(user, order, messages, cursor, html)
        ],
        class: ["pane", "pane1of1"]
@@ -64,8 +46,8 @@ defmodule MjwWeb.Components.Conversation do
      CustomContainer.splice(
        Ids.pane(0),
        [
-         flash_info(info),
-         flash_error(error),
+         Misc.flash_info(info),
+         Misc.flash_error(error),
          message_editor(editor),
          editor_toolbar(editor, editor_clean?)
        ],
@@ -92,8 +74,8 @@ defmodule MjwWeb.Components.Conversation do
        CustomContainer.splice(
          Ids.pane(0),
          [
-           flash_info(info),
-           flash_error(error),
+           Misc.flash_info(info),
+           Misc.flash_error(error),
            message_editor(editor),
            editor_toolbar(editor, editor_clean?)
          ],
@@ -102,7 +84,7 @@ defmodule MjwWeb.Components.Conversation do
        CustomContainer.splice(
          Ids.pane(1),
          [
-           action_bar(false, previous, next),
+           action_bar(false, previous, next, user),
            message_list(user, order, messages, cursor, html)
          ],
          class: ["pane", "pane2of2"]
@@ -131,13 +113,13 @@ defmodule MjwWeb.Components.Conversation do
       [
         {:div,
          [
-           {:"local-date", date_string(date)},
+           Misc.local_date(date),
            if(from_me?, do: gettext(", I wrote:"), else: gettext(", they wrote:")),
            CustomAction.stash("action", "pick"),
            CustomAction.stash("message_id", id),
            CustomAction.post()
          ], class: item_classes},
-        maybe_show_html(on_cursor?, html, id)
+        Misc.html_message(html, Ids.preview_text(id), on_cursor?)
       ],
       class: section_classes(on_cursor?)
     )
@@ -162,57 +144,21 @@ defmodule MjwWeb.Components.Conversation do
   defp add_cursor_class(classes, false), do: ["unselected" | classes]
   defp add_cursor_class(classes, true), do: ["selected" | classes]
 
-  defp maybe_show_html(show?, html, id) do
-    CustomContainer.shadow(
-      Ids.preview_text(id),
-      [~p"/css/common.css", ~p"/css/article.css"],
-      if(show?, do: {:div, html, class: "html-container"})
-    )
-  end
-
-  defp date_string(date) do
-    date
-    |> DateTime.from_naive!("Etc/UTC")
-    |> DateTime.to_iso8601()
-  end
-
-  defp navi_button(text, target) do
-    href = target != nil && ~p"/conversation/#{target}"
-    {:a, text, href: href, disabled: target == nil, class: "button"}
-  end
-
-  defp action_button(text, action) do
-    {:button,
-     [
-       text,
-       if(action, do: CustomAction.stash("action", action)),
-       if(action, do: CustomAction.post())
-     ], disabled: !action, class: "button"}
-  end
-
-  defp danger_button(text, action) do
-    {:button,
-     [
-       text,
-       if(action, do: CustomAction.stash("action", action)),
-       if(action, do: CustomAction.post())
-     ], disabled: !action, class: ["button", "danger"]}
-  end
-
-  defp action_bar(editor_closed?, previous, next) do
+  defp action_bar(editor_closed?, previous, next, %User{id: user_id}) do
     {:div,
      [
-       navi_button("◀", previous),
-       action_button(gettext("Write a new letter"), editor_closed? && "write"),
-       navi_button("▶", next)
+       Misc.navi_button("◀", previous && ~p"/conversation/#{previous}"),
+       Misc.action_button(gettext("Write a new letter"), editor_closed? && "write"),
+       Misc.navi_button(gettext("My waiting room"), ~p"/waiting_room/#{user_id}"),
+       Misc.navi_button("▶", next && ~p"/conversation/#{next}")
      ], class: "action-bar"}
   end
 
   defp editor_toolbar(%MultiMd{cursor: cursor, segments: segments, order: order}, editor_clean?) do
-    save_button = action_button(gettext("save"), "save")
-    send_button = action_button(gettext("send"), "send")
-    close_button = danger_button(gettext("close"), "discard")
-    delete_button = danger_button(gettext("delete"), "delete")
+    save_button = Misc.action_button(gettext("save"), "save")
+    send_button = Misc.action_button(gettext("send"), "send")
+    close_button = Misc.danger_button(gettext("close"), "discard")
+    delete_button = Misc.danger_button(gettext("delete"), "delete")
     empty? = order == [cursor] && segments[cursor] == ""
 
     {:div,
@@ -225,10 +171,10 @@ defmodule MjwWeb.Components.Conversation do
   defp segment_toolbar() do
     {:div,
      [
-       action_button("➕", "insert_after"),
-       action_button("🔺", "move_up"),
-       action_button("🔻", "move_down")
-     ], class: "toolbar"}
+       Misc.action_button("➕", "insert_after"),
+       Misc.action_button("🔺", "move_up"),
+       Misc.action_button("🔻", "move_down")
+     ], class: ["toolbar", "compact"]}
   end
 
   defp message_editor(%MultiMd{order: order, cursor: cursor, segments: segments, htmls: htmls}) do
@@ -249,16 +195,15 @@ defmodule MjwWeb.Components.Conversation do
   end
 
   defp editor_segment_inner(id, false, _text, html) do
-    CustomContainer.shadow(
+    Misc.html_message(
+      html,
       Ids.editor_segment_text(id),
-      [~p"/css/common.css", ~p"/css/article.css"],
-      {:div,
-       [
-         html,
-         CustomAction.stash("action", "set_cursor"),
-         CustomAction.stash("value", id),
-         CustomAction.post()
-       ], class: "html-container"}
+      true,
+      [
+        CustomAction.stash("action", "set_cursor"),
+        CustomAction.stash("value", id),
+        CustomAction.post()
+      ]
     )
   end
 

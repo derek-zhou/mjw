@@ -32,6 +32,7 @@ defmodule MjwWeb.WaitingRoom do
 
   use MjwWeb, :theater
   alias MjwWeb.WaitingRoom.{TheaterState, SeatState}
+  alias MjwWeb.Components.WaitingRoom
   alias Mjw.{Accounts, Remark}
   alias Mjw.Accounts.User
 
@@ -52,7 +53,10 @@ defmodule MjwWeb.WaitingRoom do
   def pre_flight(_path_info, _session, _token), do: {:error, :forbidden}
 
   @impl true
-  def init_assigns(host), do: {:ok, %TheaterState{host: host}}
+  def init_assigns(host) do
+    Remark.init()
+    {:ok, %TheaterState{host: host}}
+  end
 
   @impl true
   def start(path_info) do
@@ -74,9 +78,9 @@ defmodule MjwWeb.WaitingRoom do
   @impl true
   def init_flashes(
         flashes,
-        %TheaterState{host: %User{id: user_id}, status: :ini},
+        %TheaterState{host: %User{id: host_id}, status: :init},
         _params,
-        %{user: %User{id: user_id} = user},
+        %{user: %User{id: host_id} = user},
         _token
       ) do
     flashes = if flashes, do: flashes, else: %SeatState{}
@@ -86,9 +90,21 @@ defmodule MjwWeb.WaitingRoom do
   @impl true
   def init_flashes(
         flashes,
-        %TheaterState{guest: %User{id: user_id}, status: :init},
+        %TheaterState{host: %User{id: host_id}, status: :attested},
         _params,
-        %{user: %User{id: user_id} = user},
+        %{user: %User{id: host_id} = user},
+        _token
+      ) do
+    flashes = if flashes, do: flashes, else: %SeatState{}
+    {:ok, %{flashes | user: user, flash_info: nil, flash_error: nil}}
+  end
+
+  @impl true
+  def init_flashes(
+        flashes,
+        %TheaterState{guest: %User{id: guest_id}, status: :init},
+        _params,
+        %{user: %User{id: guest_id} = user},
         _token
       ) do
     # same guest is allowed
@@ -99,9 +115,9 @@ defmodule MjwWeb.WaitingRoom do
   @impl true
   def init_flashes(
         flashes,
-        %TheaterState{guest: %User{id: user_id}, status: :attested},
+        %TheaterState{guest: %User{id: guest_id}, status: :attested},
         _params,
-        %{user: %User{id: user_id} = user},
+        %{user: %User{id: guest_id} = user},
         _token
       ) do
     # same guest is allowed
@@ -167,9 +183,14 @@ defmodule MjwWeb.WaitingRoom do
   def handle_post(
         %{"action" => "accept"},
         %SeatState{user: %User{id: guest_id}} = flashes,
-        %TheaterState{guest: %User{id: guest_id}, status: :attested} = assigns,
+        %TheaterState{
+          guest: %User{id: guest_id},
+          host: %User{id: host_id},
+          status: :attested
+        } = assigns,
         _token
       ) do
+    Accounts.move_sessions(guest_id, host_id)
     {flashes, %{assigns | status: :accepted}}
   end
 
@@ -228,9 +249,25 @@ defmodule MjwWeb.WaitingRoom do
   end
 
   @impl true
-  def render(%{host: %User{id: host_id}}) do
+  def pre_render(%SeatState{user: %User{id: user_id}}, %TheaterState{status: :rejected}) do
+    # once rejected, everyone back to their own conversation
+    {:redirect, ~p"/conversation/#{user_id}"}
+  end
+
+  @impl true
+  def pre_render(_flashes, %TheaterState{host: %User{id: host_id}, status: :accepted}) do
+    # once accepted, everyone move to the host conversation
+    {:redirect, ~p"/conversation/#{host_id}"}
+  end
+
+  @impl true
+  def pre_render(_flashes, _assigns), do: :ok
+
+  @impl true
+  def render(%{host: %User{id: host_id}} = assigns) do
     %{
-      "_title" => [gettext("User "), "#{host_id}", gettext("'s waiting room")]
+      "_title" => [gettext("User "), "#{host_id}", gettext("'s waiting room")],
+      "_" => WaitingRoom.waiting_room_page(assigns)
     }
   end
 end
