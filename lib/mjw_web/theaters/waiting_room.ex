@@ -90,18 +90,6 @@ defmodule MjwWeb.WaitingRoom do
   @impl true
   def init_flashes(
         flashes,
-        %TheaterState{host: %User{id: host_id}, status: :attested},
-        _params,
-        %{user: %User{id: host_id} = user},
-        _token
-      ) do
-    flashes = if flashes, do: flashes, else: %SeatState{}
-    {:ok, %{flashes | user: user, flash_info: nil, flash_error: nil}}
-  end
-
-  @impl true
-  def init_flashes(
-        flashes,
         %TheaterState{guest: %User{id: guest_id}, status: :init},
         _params,
         %{user: %User{id: guest_id} = user},
@@ -136,6 +124,20 @@ defmodule MjwWeb.WaitingRoom do
     # first guest is allowed
     flashes = if flashes, do: flashes, else: %SeatState{}
     {:ok, %{flashes | user: user, flash_info: nil, flash_error: nil}, %{assigns | guest: user}}
+  end
+
+  @impl true
+  def init_flashes(
+        nil,
+        %TheaterState{guest: nil, status: :init} = assigns,
+        _params,
+        _session,
+        token
+      ) do
+    # create the user on demand
+    user = Accounts.create_user!()
+    Accounts.update(token, user: user)
+    {:ok, %SeatState{user: user}, %{assigns | guest: user}}
   end
 
   @impl true
@@ -185,12 +187,12 @@ defmodule MjwWeb.WaitingRoom do
         %SeatState{user: %User{id: guest_id}} = flashes,
         %TheaterState{
           guest: %User{id: guest_id},
-          host: %User{id: host_id},
+          host: host,
           status: :attested
         } = assigns,
-        _token
+        token
       ) do
-    Accounts.move_sessions(guest_id, host_id)
+    Accounts.update(token, user: host)
     {flashes, %{assigns | status: :accepted}}
   end
 
@@ -252,6 +254,15 @@ defmodule MjwWeb.WaitingRoom do
   def pre_render(%SeatState{user: %User{id: user_id}}, %TheaterState{status: :rejected}) do
     # once rejected, everyone back to their own conversation
     {:redirect, ~p"/conversation/#{user_id}"}
+  end
+
+  @impl true
+  def pre_render(
+        %SeatState{user: %User{id: host_id}},
+        %TheaterState{host: %User{id: host_id}, status: :attested}
+      ) do
+    # once attested, host go back to their coonversation
+    {:redirect, ~p"/conversation/#{host_id}"}
   end
 
   @impl true

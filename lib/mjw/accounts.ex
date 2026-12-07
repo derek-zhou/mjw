@@ -240,6 +240,7 @@ defmodule Mjw.Accounts do
     |> Session.changeset(%{key: token, user_id: user_id})
     |> Repo.insert()
 
-    Repo.delete(s)
+    # concurrent delete may happen
+    Repo.delete(s, allow_stale: true)
   end
 end
