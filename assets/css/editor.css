@@ -29,9 +29,15 @@ textarea {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: end;
     column-gap: 0.25rem;
+}
+.toolbar.compact {
+    justify-content: end;
     padding-top: 0.25rem;
+}
+.toolbar.main {
+    justify-content: center;
+    padding-top: 0.5rem;
 }
 .toolbar .button {
     display: inline-block;
@@ -41,12 +47,29 @@ textarea {
     text-align: center;
     font-size: 0.875rem;
     font-weight: bold;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    background-color: darkorchid;
+    color: white;
+}
+.toolbar.main .button {
+    border-radius: 0.25rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+.toolbar.compact .button {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     padding-top: 0rem;
     padding-bottom: 0.25rem;
-    text-transform: uppercase;
-    line-height: 1.25rem;
+}
+.toolbar label.upload input[type=file] {
+    display: none;
+}
+.toolbar label.upload {
+    cursor: pointer;
 }
 .toolbar .button.convenient {
     background-color: springgreen;
