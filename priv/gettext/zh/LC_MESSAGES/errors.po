@@ -92,8 +92,19 @@ msgstr ""
 msgid "must be equal to %{number}"
 msgstr ""
 
-#: lib/mjw_web/theaters/conversation.ex:108
-#: lib/mjw_web/theaters/conversation.ex:258
+#: lib/mjw_web/theaters/conversation.ex:127
+#: lib/mjw_web/theaters/conversation.ex:297
 #, elixir-autogen, elixir-format
 msgid "Message not found"
 msgstr "信找不到了"
+
+#: lib/mjw_web/theaters/waiting_room.ex:221
+#: lib/mjw_web/theaters/waiting_room.ex:250
+#, elixir-autogen, elixir-format
+msgid "action not permitted"
+msgstr "非法操作"
+
+#: lib/mjw_web/theaters/waiting_room.ex:244
+#, elixir-autogen, elixir-format
+msgid "saving upload failed"
+msgstr "上载存盘失败"

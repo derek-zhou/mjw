@@ -16,12 +16,14 @@ msgstr ""
 msgid " to me here!"
 msgstr "给我！"
 
-#: lib/mjw_web/components/conversation.ex:123
+#: lib/mjw_web/components/conversation.ex:117
+#: lib/mjw_web/components/waiting_room.ex:58
 #, elixir-autogen, elixir-format
 msgid ", I wrote:"
 msgstr "，我写道："
 
-#: lib/mjw_web/components/conversation.ex:123
+#: lib/mjw_web/components/conversation.ex:117
+#: lib/mjw_web/components/waiting_room.ex:58
 #, elixir-autogen, elixir-format
 msgid ", they wrote:"
 msgstr "，他写道："
@@ -41,12 +43,12 @@ msgstr "用任意HTML语法写信。这里只支持部分Markdown语法。"
 msgid "Derek"
 msgstr "周溱"
 
-#: lib/mjw_web/theaters/conversation.ex:149
+#: lib/mjw_web/theaters/conversation.ex:168
 #, elixir-autogen, elixir-format
 msgid "Draft deleted"
 msgstr "草稿已删除"
 
-#: lib/mjw_web/theaters/conversation.ex:128
+#: lib/mjw_web/theaters/conversation.ex:147
 #, elixir-autogen, elixir-format
 msgid "Draft saved"
 msgstr "草稿已存档"
@@ -81,7 +83,7 @@ msgstr "如果你拥有自己的实例，那么别人也能跟你写信。"
 msgid "Mails Just Work"
 msgstr "写信就好"
 
-#: lib/mjw_web/theaters/conversation.ex:139
+#: lib/mjw_web/theaters/conversation.ex:158
 #, elixir-autogen, elixir-format
 msgid "Message sent"
 msgstr "信已投递"
@@ -116,7 +118,7 @@ msgstr "这个实例是属于："
 msgid "This is an "
 msgstr "这是一个"
 
-#: lib/mjw_web/scenes/landing.ex:24
+#: lib/mjw_web/scenes/landing.ex:29
 #, elixir-autogen, elixir-format
 msgid "Welcome to Derek's DMail instance"
 msgstr "欢迎访问周溱的DMail实例"
@@ -126,7 +128,7 @@ msgstr "欢迎访问周溱的DMail实例"
 msgid "Write"
 msgstr "写信"
 
-#: lib/mjw_web/components/conversation.ex:194
+#: lib/mjw_web/components/conversation.ex:151
 #, elixir-autogen, elixir-format
 msgid "Write a new letter"
 msgstr "从头写信"
@@ -146,12 +148,12 @@ msgstr "写你自己的DMail程序！"
 msgid "Writing to multiple recipients. Write to them seperately."
 msgstr "同时写给多人。给他们单独写呀。"
 
-#: lib/mjw_web/components/conversation.ex:202
+#: lib/mjw_web/components/conversation.ex:160
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "关闭"
 
-#: lib/mjw_web/components/conversation.ex:203
+#: lib/mjw_web/components/conversation.ex:161
 #, elixir-autogen, elixir-format
 msgid "delete"
 msgstr "删除"
@@ -161,27 +163,27 @@ msgstr "删除"
 msgid "instance"
 msgstr "实例"
 
-#: lib/mjw_web/theaters/conversation.ex:381
+#: lib/mjw_web/theaters/conversation.ex:420
 #, elixir-autogen, elixir-format
 msgid "my conversation with "
 msgstr "我和客人的对话"
 
-#: lib/mjw_web/theaters/conversation.ex:377
+#: lib/mjw_web/theaters/conversation.ex:416
 #, elixir-autogen, elixir-format
 msgid "my conversation with myself"
 msgstr "我和自己的对话"
 
-#: lib/mjw_web/theaters/conversation.ex:385
+#: lib/mjw_web/theaters/conversation.ex:424
 #, elixir-autogen, elixir-format
 msgid "my conversation with the host"
 msgstr "我和此间主人的对话"
 
-#: lib/mjw_web/components/conversation.ex:200
+#: lib/mjw_web/components/conversation.ex:158
 #, elixir-autogen, elixir-format
 msgid "save"
 msgstr "存档"
 
-#: lib/mjw_web/components/conversation.ex:201
+#: lib/mjw_web/components/conversation.ex:159
 #, elixir-autogen, elixir-format
 msgid "send"
 msgstr "发送"
@@ -195,3 +197,58 @@ msgstr "MJW，我自己写的程序"
 #, elixir-autogen, elixir-format
 msgid "Get"
 msgstr "下载"
+
+#: lib/mjw_web/theaters/waiting_room.ex:280
+#, elixir-autogen, elixir-format
+msgid "'s waiting room"
+msgstr "的等候室"
+
+#: lib/mjw_web/components/waiting_room.ex:106
+#, elixir-autogen, elixir-format
+msgid "Accept the attestation"
+msgstr "接受认证"
+
+#: lib/mjw_web/components/waiting_room.ex:98
+#, elixir-autogen, elixir-format
+msgid "Attest the guest"
+msgstr "认证客人"
+
+#: lib/mjw_web/components/waiting_room.ex:90
+#, elixir-autogen, elixir-format
+msgid "File"
+msgstr "文件"
+
+#: lib/mjw_web/components/waiting_room.ex:89
+#, elixir-autogen, elixir-format
+msgid "Image"
+msgstr "图片"
+
+#: lib/mjw_web/components/waiting_room.ex:78
+#, elixir-autogen, elixir-format
+msgid "Markdown syntax supported"
+msgstr "支持部分Markdown语法"
+
+#: lib/mjw_web/components/conversation.ex:152
+#, elixir-autogen, elixir-format
+msgid "My waiting room"
+msgstr "我的等候室"
+
+#: lib/mjw_web/components/waiting_room.ex:107
+#, elixir-autogen, elixir-format
+msgid "Reject the attestation"
+msgstr "拒绝认证"
+
+#: lib/mjw_web/components/waiting_room.ex:99
+#, elixir-autogen, elixir-format
+msgid "Reject the guest"
+msgstr "踢开客人"
+
+#: lib/mjw_web/components/waiting_room.ex:91
+#, elixir-autogen, elixir-format
+msgid "Submit"
+msgstr "提交"
+
+#: lib/mjw_web/theaters/waiting_room.ex:280
+#, elixir-autogen, elixir-format
+msgid "User "
+msgstr "用户 "
