@@ -145,20 +145,28 @@ defmodule Mjw.MultiMd do
 
   @doc """
   move the text as pointed by cursor up one step in the list
+  returns {editor, updated?}
   """
-  def move_up(%__MODULE__{cursor: nil} = editor), do: editor
+  def move_up(%__MODULE__{cursor: nil} = editor), do: {editor, false}
 
   def move_up(%__MODULE__{order: order, cursor: cursor} = editor) do
-    %{editor | order: move_value_up(order, cursor)}
+    case move_value_up(order, cursor) do
+      ^order -> {editor, false}
+      new_order -> {%{editor | order: new_order}, true}
+    end
   end
 
   @doc """
   move the text as pointed by cursor down one step in the list
+  returns {editor, updated?}
   """
-  def move_down(%__MODULE__{cursor: nil} = editor), do: editor
+  def move_down(%__MODULE__{cursor: nil} = editor), do: {editor, false}
 
   def move_down(%__MODULE__{order: order, cursor: cursor} = editor) do
-    %{editor | order: Enum.reverse(move_value_up(Enum.reverse(order), cursor))}
+    case Enum.reverse(move_value_up(Enum.reverse(order), cursor)) do
+      ^order -> {editor, false}
+      new_order -> {%{editor | order: new_order}, true}
+    end
   end
 
   defp move_value_up([], _), do: []

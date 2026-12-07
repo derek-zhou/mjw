@@ -220,13 +220,14 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_post(
         %{"action" => "move_up"},
-        %SeatState{editor: editor} = flashes,
+        %SeatState{editor: editor, editor_clean?: clean?} = flashes,
         assigns,
         _token
       ) do
     # move text in the editor
     if editor do
-      {%{flashes | editor: MultiMd.move_up(editor), editor_clean?: false}, assigns}
+      {editor, updated?} = MultiMd.move_up(editor)
+      {%{flashes | editor: editor, editor_clean?: clean? && !updated?}, assigns}
     else
       {flashes, assigns}
     end
@@ -235,13 +236,14 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_post(
         %{"action" => "move_down"},
-        %SeatState{editor: editor} = flashes,
+        %SeatState{editor: editor, editor_clean?: clean?} = flashes,
         assigns,
         _token
       ) do
     # move text in the editor
     if editor do
-      {%{flashes | editor: MultiMd.move_down(editor), editor_clean?: false}, assigns}
+      {editor, updated?} = MultiMd.move_down(editor)
+      {%{flashes | editor: editor, editor_clean?: clean? && !updated?}, assigns}
     else
       {flashes, assigns}
     end
