@@ -217,6 +217,7 @@ defmodule MjwWeb.Components.Conversation do
            CustomAction.stash("action", "replace_with"),
            CustomAction.post()
          ],
+         placeholder: gettext("Markdown syntax supported"),
          autofocus: true
        ),
        segment_toolbar()

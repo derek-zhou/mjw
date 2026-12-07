@@ -204,13 +204,14 @@ defmodule MjwWeb.Conversation do
   @impl true
   def handle_post(
         %{"action" => "replace_with", "value" => text},
-        %SeatState{editor: editor} = flashes,
+        %SeatState{editor: editor, editor_clean?: clean?} = flashes,
         assigns,
         _token
       ) do
     # update text in the editor
     if editor do
-      {%{flashes | editor: MultiMd.replace_with(editor, text), editor_clean?: false}, assigns}
+      {editor, updated?} = MultiMd.replace_with(editor, text)
+      {%{flashes | editor: editor, editor_clean?: clean? && !updated?}, assigns}
     else
       {flashes, assigns}
     end

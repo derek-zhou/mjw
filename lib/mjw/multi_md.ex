@@ -81,30 +81,42 @@ defmodule Mjw.MultiMd do
   @doc """
   replace the text as pointed by the cursor with the new text.
   If the new text is blank, and if the segment is not the only one, delate the segment
+  returns {editor, updated?}
   """
   def replace_with(editor, text \\ "")
 
-  def replace_with(%__MODULE__{cursor: nil} = editor, _text), do: editor
+  def replace_with(%__MODULE__{cursor: nil} = editor, _text), do: {editor, false}
 
   def replace_with(
         %__MODULE__{segments: segments, htmls: htmls, cursor: cursor, order: order} = editor,
         text
       ) do
     text = String.trim(text)
+    old_text = segments[cursor]
 
     cond do
+      text != "" && text != old_text ->
+        {%{
+           editor
+           | segments: %{segments | cursor => text},
+             htmls: %{htmls | cursor => html(text)}
+         }, true}
+
       text != "" ->
-        %{editor | segments: %{segments | cursor => text}, htmls: %{htmls | cursor => html(text)}}
+        {editor, false}
+
+      order == [cursor] && old_text == "" ->
+        {editor, false}
 
       order == [cursor] ->
-        %{editor | segments: %{segments | cursor => ""}, htmls: %{htmls | cursor => ""}}
+        {%{editor | segments: %{segments | cursor => ""}, htmls: %{htmls | cursor => ""}}, true}
 
       true ->
         segments = Map.delete(segments, cursor)
         htmls = Map.delete(htmls, cursor)
         order = List.delete(order, cursor)
         cursor = find_legal_key(segments, cursor - 1) || hd(order)
-        %{editor | segments: segments, htmls: htmls, order: order, cursor: cursor}
+        {%{editor | segments: segments, htmls: htmls, order: order, cursor: cursor}, true}
     end
   end
 

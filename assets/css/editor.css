@@ -49,8 +49,6 @@ textarea {
     font-weight: bold;
     text-transform: uppercase;
     line-height: 1.25rem;
-    background-color: darkorchid;
-    color: white;
 }
 .toolbar.main .button {
     border-radius: 0.25rem;
@@ -58,6 +56,8 @@ textarea {
     padding-right: 1.5rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
+    background-color: darkorchid;
+    color: white;
 }
 .toolbar.compact .button {
     padding-left: 0.5rem;
