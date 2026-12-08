@@ -20,6 +20,8 @@ defmodule MjwWeb.Components.Conversation do
         cursor: cursor,
         html: html
       }) do
+    is_host? = Accounts.is_host?(user)
+
     # 1 pane, just message lists
     {:div,
      CustomContainer.splice(
@@ -27,7 +29,8 @@ defmodule MjwWeb.Components.Conversation do
        [
          Misc.flash_info(info),
          Misc.flash_error(error),
-         action_bar(true, previous, next, user),
+         if(is_host?, do: host_action_bar(true, previous, next)),
+         unless(is_host?, do: guest_action_bar(true, user)),
          message_list(user, order, messages, cursor, html),
          message_list_help()
        ],
@@ -70,6 +73,8 @@ defmodule MjwWeb.Components.Conversation do
         next: next,
         html: html
       }) do
+    is_host? = Accounts.is_host?(user)
+
     # 2 panes, editor and message list
     {:div,
      [
@@ -87,7 +92,8 @@ defmodule MjwWeb.Components.Conversation do
        CustomContainer.splice(
          Ids.pane(1),
          [
-           action_bar(false, previous, next, user),
+           if(is_host?, do: host_action_bar(false, previous, next)),
+           unless(is_host?, do: guest_action_bar(false, user)),
            message_list(user, order, messages, cursor, html),
            message_list_help()
          ],
@@ -148,13 +154,20 @@ defmodule MjwWeb.Components.Conversation do
   defp add_cursor_class(classes, false), do: ["unselected" | classes]
   defp add_cursor_class(classes, true), do: ["selected" | classes]
 
-  defp action_bar(editor_closed?, previous, next, %User{id: user_id}) do
+  defp host_action_bar(editor_closed?, previous, next) do
     {:div,
      [
        Misc.navi_button("◀", previous && ~p"/conversation/#{previous}"),
        Misc.action_button(gettext("Write a new letter"), editor_closed? && "write"),
-       Misc.navi_button(gettext("My waiting room"), ~p"/waiting_room/#{user_id}"),
        Misc.navi_button("▶", next && ~p"/conversation/#{next}")
+     ], class: "action-bar"}
+  end
+
+  defp guest_action_bar(editor_closed?, %User{id: user_id}) do
+    {:div,
+     [
+       Misc.action_button(gettext("Write a new letter"), editor_closed? && "write"),
+       Misc.navi_button(gettext("My waiting room"), ~p"/waiting_room/#{user_id}")
      ], class: "action-bar"}
   end
 
