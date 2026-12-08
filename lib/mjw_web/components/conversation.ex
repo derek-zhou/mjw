@@ -28,7 +28,8 @@ defmodule MjwWeb.Components.Conversation do
          Misc.flash_info(info),
          Misc.flash_error(error),
          action_bar(true, previous, next, user),
-         message_list(user, order, messages, cursor, html)
+         message_list(user, order, messages, cursor, html),
+         message_list_help()
        ],
        class: ["pane", "pane1of1"]
      ), class: "viewport"}
@@ -49,7 +50,8 @@ defmodule MjwWeb.Components.Conversation do
          Misc.flash_info(info),
          Misc.flash_error(error),
          message_editor(editor),
-         editor_toolbar(editor, editor_clean?)
+         editor_toolbar(editor, editor_clean?),
+         editor_help()
        ],
        class: ["pane", "pane1of1"]
      ), class: "viewport"}
@@ -77,7 +79,8 @@ defmodule MjwWeb.Components.Conversation do
            Misc.flash_info(info),
            Misc.flash_error(error),
            message_editor(editor),
-           editor_toolbar(editor, editor_clean?)
+           editor_toolbar(editor, editor_clean?),
+           editor_help()
          ],
          class: ["pane", "pane1of2"]
        ),
@@ -85,7 +88,8 @@ defmodule MjwWeb.Components.Conversation do
          Ids.pane(1),
          [
            action_bar(false, previous, next, user),
-           message_list(user, order, messages, cursor, html)
+           message_list(user, order, messages, cursor, html),
+           message_list_help()
          ],
          class: ["pane", "pane2of2"]
        )
@@ -222,5 +226,23 @@ defmodule MjwWeb.Components.Conversation do
        ),
        segment_toolbar()
      ]}
+  end
+
+  defp message_list_help() do
+    {:p,
+     gettext("""
+     The message list contains all messages. There are 2 kinds of messages: Drafts and sent
+     messages. Drafts are editable by the originator and not visible to the other party. Click
+     to see the full message.
+     """), class: "footnote"}
+  end
+
+  defp editor_help() do
+    {:p,
+     gettext("""
+     The editor shows the draft under editing. Editing is done paragraph by paragraph; click each
+     paragrah to edit. All other paragrahs are shown as HTML. A subset of Markdown syntax is
+     supported.
+     """), class: "footnote"}
   end
 end

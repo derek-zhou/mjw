@@ -25,7 +25,8 @@ defmodule MjwWeb.Components.WaitingRoom do
          if(guest && user_id == host_id && status == :init, do: host_action_bar()),
          if(guest && user_id != host_id && status == :attested, do: guest_action_bar()),
          remark_list(remarks, user_id),
-         remark_editor()
+         remark_editor(),
+         waiting_room_help()
        ],
        class: ["pane", "pane1of1"]
      ), class: "viewport"}
@@ -106,5 +107,14 @@ defmodule MjwWeb.Components.WaitingRoom do
        Misc.action_button(gettext("Accept the attestation"), "accept"),
        Misc.action_button(gettext("Reject the attestation"), "reject")
      ], class: "action-bar"}
+  end
+
+  defp waiting_room_help() do
+    {:p,
+     gettext("""
+     Each user has one waiting room. The room serve 2 purposes: 1, to have an off-the-record
+     chat with another user, and 2, to attest that the other user is the same user on another
+     device.
+     """), class: "footnote"}
   end
 end

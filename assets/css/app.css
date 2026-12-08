@@ -54,7 +54,7 @@ body {
     display: none;
 }
 .pane .section {
-    padding-top: 1rem;
+    padding-bottom: 1rem;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -104,6 +104,12 @@ body {
 }
 .toolbar .button.danger {
     background-color: crimson;
+}
+.footnote {
+    color: slategray;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: center;
 }
 @media (min-width: 801px) {
     /*
