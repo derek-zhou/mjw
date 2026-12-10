@@ -406,26 +406,30 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
-  def render(%{peer: peer, user: user, messages: messages} = assigns) do
+  def render(%{peer: peer, user: user, messages: messages, editor: editor} = assigns) do
     assigns = Map.put(assigns, :order, find_order(user, messages))
 
     %{
-      "_title" => conversation_title(user, peer),
+      "_title" => conversation_title(user, peer, editor),
       "_" => Conversation.conversation_page(assigns)
     }
   end
 
-  defp conversation_title(%User{id: 1}, %User{id: 1}) do
-    gettext("my conversation with myself")
+  defp conversation_title(%User{id: 1}, %User{id: 1}, editor) do
+    [gettext("my conversation with myself"), editor_title(editor)]
   end
 
-  defp conversation_title(%User{id: 1}, %User{id: user_id}) do
-    [gettext("my conversation with "), "user(#{user_id})"]
+  defp conversation_title(%User{id: 1}, %User{id: user_id}, editor) do
+    [gettext("my conversation with "), "user(#{user_id})", editor_title(editor)]
   end
 
-  defp conversation_title(_, _) do
-    gettext("my conversation with the host")
+  defp conversation_title(_, _, editor) do
+    [gettext("my conversation with the host"), editor_title(editor)]
   end
+
+  defp editor_title(nil), do: gettext(" [viewing]")
+
+  defp editor_title(_), do: gettext(" [editing]")
 
   defp add_iterator(%SeatState{} = flashes, %{conversations: conversations}, cursor) do
     {next, previous} = find_neighbor(conversations, cursor)

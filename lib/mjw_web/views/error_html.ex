@@ -1,5 +1,5 @@
 defmodule MjwWeb.ErrorHtml do
-  use MjwWeb, :html
+  use MjwWeb, :component
 
   # By default, Phoenix returns the status message from
   # the template name. For example, "404.html" becomes
