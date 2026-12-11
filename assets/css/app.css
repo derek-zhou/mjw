@@ -36,10 +36,8 @@ body {
     margin-left: auto;
     margin-right: auto;
     padding-top: 1rem;
-    padding-bottom: 1rem;
     padding-right: 0.5rem;
     padding-left: 0.5rem;
-    max-width: 640px;
 }
 .pane:first-child {
     /*
@@ -115,14 +113,6 @@ body {
     /*
      * display upto 2 panes, side by side
      */
-    .pane.pane1of1 {
-	/*
-	 * only pane is easy, no need to made a scroll context
-	 */
-	display: flow-root;
-	max-width: 800px;
-	width: 100%;
-    }
     .pane.pane1of2,
     .pane.pane2of2 {
 	/*
