@@ -238,7 +238,7 @@ defmodule MjwWeb.Components.Conversation do
          autofocus: true
        ),
        segment_toolbar()
-     ]}
+     ], class: "editor-wrapper"}
   end
 
   defp message_list_help() do
