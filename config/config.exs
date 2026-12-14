@@ -16,7 +16,7 @@ config :mjw, MjwWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
-    formats: [json: MjwWeb.ErrorJSON],
+    formats: [html: MjwWeb.ErrorHTML, json: MjwWeb.ErrorJSON],
     layout: false
   ],
   pubsub_server: Mjw.PubSub,

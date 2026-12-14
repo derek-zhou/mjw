@@ -1,4 +1,4 @@
-defmodule MjwWeb.ErrorHtml do
+defmodule MjwWeb.ErrorHTML do
   use MjwWeb, :component
 
   # By default, Phoenix returns the status message from
