@@ -5,7 +5,7 @@ defmodule MjwWeb.PageController do
 
   alias Mjw.Accounts.User
   alias Mjw.Messages
-  import Multiplex.Plugs, only: [update_session: 2]
+  import Cinemux.Plugs, only: [update_session: 2]
 
   def index(conn, _params) do
     case Map.fetch(get_session(conn), :user) do

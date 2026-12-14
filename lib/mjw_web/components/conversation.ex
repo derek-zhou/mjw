@@ -6,7 +6,7 @@ defmodule MjwWeb.Components.Conversation do
   alias Mjw.Accounts.User
   alias MjwWeb.Ids
   alias MjwWeb.Components.Misc
-  alias Multiplex.{CustomContainer, CustomAction, CustomInput}
+  alias Cinemux.{CustomContainer, CustomAction, CustomInput}
 
   def conversation_page(%{
         user: user,

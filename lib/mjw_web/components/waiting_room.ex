@@ -3,7 +3,7 @@ defmodule MjwWeb.Components.WaitingRoom do
 
   alias MjwWeb.Ids
   alias MjwWeb.Components.Misc
-  alias Multiplex.{CustomContainer, CustomInput, CustomAction}
+  alias Cinemux.{CustomContainer, CustomInput, CustomAction}
   alias Mjw.Accounts.User
   alias Mjw.Remark
 

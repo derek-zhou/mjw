@@ -60,10 +60,10 @@ defmodule MjwWeb do
       unquote(verified_routes())
 
       use Gettext, backend: MjwWeb.Gettext
-      use Multiplex.Theater
+      use Cinemux.Theater
 
       defp start_me(path, arg) do
-        Multiplex.Theater.start(
+        Cinemux.Theater.start(
           __MODULE__,
           path,
           arg,
@@ -79,7 +79,7 @@ defmodule MjwWeb do
       unquote(verified_routes())
 
       use Gettext, backend: MjwWeb.Gettext
-      use Multiplex.Scene
+      use Cinemux.Scene
     end
   end
 

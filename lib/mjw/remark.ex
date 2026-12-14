@@ -13,7 +13,7 @@ defmodule Mjw.Remark do
   ]
 
   alias Mjw.Parser
-  alias Multiplex.Html
+  alias Cinemux.Html
 
   require Logger
 

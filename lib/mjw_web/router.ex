@@ -2,7 +2,7 @@ defmodule MjwWeb.Router do
   use MjwWeb, :router
 
   import Phoenix.LiveDashboard.Router
-  import Multiplex.Plugs
+  import Cinemux.Plugs
 
   pipeline :browser do
     plug :accepts, ["html"]

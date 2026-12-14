@@ -5,7 +5,7 @@ defmodule MjwWeb.Components.Misc do
   use MjwWeb, :component
 
   alias MjwWeb.Ids
-  alias Multiplex.{CustomContainer, CustomAction}
+  alias Cinemux.{CustomContainer, CustomAction}
 
   def flash_info(inner) do
     div = {:div, [inner, CustomAction.clear(Ids.flash_info_div())], class: "alert alert-info"}

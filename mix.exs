@@ -52,7 +52,7 @@ defmodule Mjw.MixProject do
       {:bandit, "~> 1.15"},
       {:md, "~> 0.13.1"},
       {:multipart, "~> 0.6.0"},
-      {:multiplex, path: "../multiplex", override: true},
+      {:cinemux, path: "../cinemux", override: true},
       {:hackney, path: "../hackney", override: true},
       {:floki, ">= 0.33.0"},
       {:httpoison, "~> 3.0"}
@@ -71,10 +71,10 @@ defmodule Mjw.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
-      start: ["compile", "multiplex.hardlink", "phx.server"],
+      start: ["compile", "cinemux.hardlink", "phx.server"],
       deploy: [
         "compile",
-        "multiplex.hardlink",
+        "cinemux.hardlink",
         "phx.digest",
         "release --overwrite"
       ]

@@ -5,7 +5,7 @@ defmodule MjwWeb.CommonLayout do
 
   use MjwWeb, :scene
 
-  alias Multiplex.Html
+  alias Cinemux.Html
 
   @impl true
   def render(_), do: {:html, [head: html_head(), body: []], lang: "en"}
@@ -18,7 +18,7 @@ defmodule MjwWeb.CommonLayout do
        rel: "icon", type: "image/png", href: ~p"/images/mjw_logo.png", sizes: "64x64"},
       {:title, "Welcome to Mjw!"},
       Html.styles([~p"/css/common.css", ~p"/css/app.css"]),
-      {:script, [], type: "module", src: ~p"/js/multiplex.js"}
+      {:script, [], type: "module", src: ~p"/js/cinemux.js"}
     ]
   end
 end

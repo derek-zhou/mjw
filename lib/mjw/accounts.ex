@@ -10,7 +10,7 @@ defmodule Mjw.Accounts do
   use GenServer
   require Logger
 
-  @behaviour Multiplex.Session
+  @behaviour Cinemux.Session
   @ets_sessions Mjw.Accounts.Sessions
   @background_delay 3600
   @token_length 96

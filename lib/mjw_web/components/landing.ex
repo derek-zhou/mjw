@@ -2,7 +2,7 @@ defmodule MjwWeb.Components.Landing do
   use MjwWeb, :component
 
   alias MjwWeb.Ids
-  alias Multiplex.{CustomAction, CustomContainer}
+  alias Cinemux.{CustomAction, CustomContainer}
 
   def landing_page() do
     {:div,
