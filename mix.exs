@@ -52,8 +52,8 @@ defmodule Mjw.MixProject do
       {:bandit, "~> 1.15"},
       {:md, "~> 0.13.1"},
       {:multipart, "~> 0.6.0"},
-      {:cinemux, path: "../cinemux", override: true},
-      {:hackney, path: "../hackney", override: true},
+      {:cinemux, "~> 0.1.0"},
+      {:hackney, "~> 4.13"},
       {:floki, ">= 0.33.0"},
       {:httpoison, "~> 3.0"}
     ]
