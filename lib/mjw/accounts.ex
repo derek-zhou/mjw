@@ -50,13 +50,22 @@ defmodule Mjw.Accounts do
 
     count =
       Enum.reduce(queue, 0, fn token, counter ->
-        with user when user != nil <- get_value(token, :user),
-             %Session{user: ^user} <- get_db_session(token) do
-          counter
-        else
-          _ ->
+        case get_value(token, :user) do
+          nil ->
             ETS.delete(@ets_sessions, token)
             counter + 1
+
+          old_user ->
+            case get_db_session(token) do
+              nil ->
+                ETS.delete(@ets_sessions, token)
+                counter + 1
+
+              new_user ->
+                ETS.delete_object(@ets_sessions, {token, :user, old_user})
+                ETS.insert(@ets_sessions, {token, :user, new_user})
+                counter
+            end
         end
       end)
 
