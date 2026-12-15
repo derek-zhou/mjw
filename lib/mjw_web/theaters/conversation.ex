@@ -116,10 +116,17 @@ defmodule MjwWeb.Conversation do
   def seat_cleanup(%SeatState{editor: nil}, _assigns), do: :ok
 
   @impl true
-  def seat_cleanup(%SeatState{draft: nil}, _assigns), do: :ok
+  def seat_cleanup(%SeatState{editor_clean?: true}, _assigns), do: :ok
 
   @impl true
-  def seat_cleanup(%SeatState{editor_clean?: true}, _assigns), do: :ok
+  def seat_cleanup(
+        %SeatState{user: user, editor: editor, draft: nil},
+        %TheaterState{peer: peer}
+      ) do
+    # best efort to create the draft
+    Messages.create_draft(MultiMd.to_text(editor), user, peer)
+    :ok
+  end
 
   @impl true
   def seat_cleanup(%SeatState{user: user, editor: editor, draft: draft}, _assigns) do
