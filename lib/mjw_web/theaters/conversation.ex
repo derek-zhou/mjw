@@ -113,6 +113,22 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
+  def seat_cleanup(%SeatState{editor: nil}, _assigns), do: :ok
+
+  @impl true
+  def seat_cleanup(%SeatState{draft: nil}, _assigns), do: :ok
+
+  @impl true
+  def seat_cleanup(%SeatState{editor_clean?: true}, _assigns), do: :ok
+
+  @impl true
+  def seat_cleanup(%SeatState{user: user, editor: editor, draft: draft}, _assigns) do
+    # best efort to save the draft
+    Messages.update_draft(draft, user, MultiMd.to_text(editor))
+    :ok
+  end
+
+  @impl true
   def handle_post(
         %{"action" => "pick", "message_id" => id_str},
         %SeatState{} = flashes,
