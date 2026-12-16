@@ -16,13 +16,13 @@ msgstr ""
 msgid " to me here!"
 msgstr "给我！"
 
-#: lib/mjw_web/components/conversation.ex:127
+#: lib/mjw_web/components/conversation.ex:129
 #: lib/mjw_web/components/waiting_room.ex:59
 #, elixir-autogen, elixir-format
 msgid ", I wrote:"
 msgstr "，我写道："
 
-#: lib/mjw_web/components/conversation.ex:127
+#: lib/mjw_web/components/conversation.ex:129
 #: lib/mjw_web/components/waiting_room.ex:59
 #, elixir-autogen, elixir-format
 msgid ", they wrote:"
@@ -43,12 +43,12 @@ msgstr "用任意HTML语法写信。这里只支持部分Markdown语法。"
 msgid "Derek"
 msgstr "周溱"
 
-#: lib/mjw_web/theaters/conversation.ex:168
+#: lib/mjw_web/theaters/conversation.ex:203
 #, elixir-autogen, elixir-format
 msgid "Draft deleted"
 msgstr "草稿已删除"
 
-#: lib/mjw_web/theaters/conversation.ex:147
+#: lib/mjw_web/theaters/conversation.ex:182
 #, elixir-autogen, elixir-format
 msgid "Draft saved"
 msgstr "草稿已存档"
@@ -83,7 +83,7 @@ msgstr "如果你拥有自己的实例，那么别人也能跟你写信。"
 msgid "Mails Just Work"
 msgstr "写信就好"
 
-#: lib/mjw_web/theaters/conversation.ex:158
+#: lib/mjw_web/theaters/conversation.ex:193
 #, elixir-autogen, elixir-format
 msgid "Message sent"
 msgstr "信已投递"
@@ -128,8 +128,8 @@ msgstr "欢迎访问周溱的DMail实例"
 msgid "Write"
 msgstr "写信"
 
-#: lib/mjw_web/components/conversation.ex:161
-#: lib/mjw_web/components/conversation.ex:169
+#: lib/mjw_web/components/conversation.ex:163
+#: lib/mjw_web/components/conversation.ex:180
 #, elixir-autogen, elixir-format
 msgid "Write a new letter"
 msgstr "从头写信"
@@ -149,12 +149,12 @@ msgstr "写你自己的DMail程序！"
 msgid "Writing to multiple recipients. Write to them seperately."
 msgstr "同时写给多人。给他们单独写呀。"
 
-#: lib/mjw_web/components/conversation.ex:177
+#: lib/mjw_web/components/conversation.ex:192
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "关闭"
 
-#: lib/mjw_web/components/conversation.ex:178
+#: lib/mjw_web/components/conversation.ex:193
 #, elixir-autogen, elixir-format
 msgid "delete"
 msgstr "删除"
@@ -164,27 +164,27 @@ msgstr "删除"
 msgid "instance"
 msgstr "实例"
 
-#: lib/mjw_web/theaters/conversation.ex:423
+#: lib/mjw_web/theaters/conversation.ex:458
 #, elixir-autogen, elixir-format
 msgid "my conversation with "
 msgstr "我和客人的对话"
 
-#: lib/mjw_web/theaters/conversation.ex:419
+#: lib/mjw_web/theaters/conversation.ex:454
 #, elixir-autogen, elixir-format
 msgid "my conversation with myself"
 msgstr "我和自己的对话"
 
-#: lib/mjw_web/theaters/conversation.ex:427
+#: lib/mjw_web/theaters/conversation.ex:462
 #, elixir-autogen, elixir-format
 msgid "my conversation with the host"
 msgstr "我和此间主人的对话"
 
-#: lib/mjw_web/components/conversation.ex:175
+#: lib/mjw_web/components/conversation.ex:190
 #, elixir-autogen, elixir-format
 msgid "save"
 msgstr "存档"
 
-#: lib/mjw_web/components/conversation.ex:176
+#: lib/mjw_web/components/conversation.ex:191
 #, elixir-autogen, elixir-format
 msgid "send"
 msgstr "发送"
@@ -224,13 +224,13 @@ msgstr "文件"
 msgid "Image"
 msgstr "图片"
 
-#: lib/mjw_web/components/conversation.ex:237
+#: lib/mjw_web/components/conversation.ex:256
 #: lib/mjw_web/components/waiting_room.ex:79
 #, elixir-autogen, elixir-format
 msgid "Markdown syntax supported"
 msgstr "支持部分Markdown语法"
 
-#: lib/mjw_web/components/conversation.ex:170
+#: lib/mjw_web/components/conversation.ex:181
 #, elixir-autogen, elixir-format
 msgid "My waiting room"
 msgstr "我的等候室"
@@ -260,22 +260,27 @@ msgstr "用户 "
 msgid "Each user has one waiting room. The room serve 2 purposes: 1, to have an off-the-record\nchat with another user, and 2, to attest that the other user is the same user on another\ndevice.\n"
 msgstr "每个用户都有自己的等候室。它有两个作用：1，和任意一个其他用户交谈，2，认证另外一方是自己本人。"
 
-#: lib/mjw_web/components/conversation.ex:255
+#: lib/mjw_web/components/conversation.ex:274
 #, elixir-autogen, elixir-format
 msgid "The editor shows the draft under editing. Editing is done paragraph by paragraph; click each\nparagrah to edit. All other paragrahs are shown as HTML. A subset of Markdown syntax is\nsupported.\n"
 msgstr "编辑器用以编辑草稿。每段落分别编辑，点击每段落来编辑，其他段落显示HTML。编辑器支持部分Markdown语法。"
 
-#: lib/mjw_web/components/conversation.ex:246
+#: lib/mjw_web/components/conversation.ex:265
 #, elixir-autogen, elixir-format
 msgid "The message list contains all messages. There are 2 kinds of messages: Drafts and sent\nmessages. Drafts are editable by the originator and not visible to the other party. Click\nto see the full message.\n"
 msgstr "信件列表包含本对话的所有信件。有两种信件：草稿和已发送信件。草稿仍可编辑并且对方不可见。点击信头来显示信件内容。"
 
-#: lib/mjw_web/theaters/conversation.ex:432
+#: lib/mjw_web/theaters/conversation.ex:467
 #, elixir-autogen, elixir-format
 msgid " [editing]"
 msgstr " [编辑中]"
 
-#: lib/mjw_web/theaters/conversation.ex:430
+#: lib/mjw_web/theaters/conversation.ex:465
 #, elixir-autogen, elixir-format
 msgid " [viewing]"
 msgstr " [浏览中]"
+
+#: lib/mjw_web/components/conversation.ex:164
+#, elixir-autogen, elixir-format
+msgid "Edit the guest profile"
+msgstr "编辑这个客人的传记"

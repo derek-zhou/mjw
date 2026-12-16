@@ -83,7 +83,7 @@ defmodule MjwWeb.Components.Landing do
        ]},
       {:h4,
        [
-         {:a, gettext("Get"), href: ""},
+         {:a, gettext("Get"), href: "https://github.com/derek-zhou/mjw"},
          gettext(" MJW, the implementation by me!")
        ]},
       {:h4, gettext("Write your own DMail implementation!")}
