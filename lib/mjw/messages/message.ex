@@ -12,7 +12,7 @@ defmodule Mjw.Messages.Message do
     # 0: draft
     # 1: mailed
     field :status, :integer, default: 0
-    field :body, :string
+    field :body, :string, default: ""
 
     timestamps()
   end

@@ -195,9 +195,12 @@ defmodule Mjw.Messages do
   end
 
   defp new_profile(user_id) do
-    %Message{}
-    |> Message.changeset(%{type: @profile, user_id: user_id, status: @draft, body: ""})
-    |> Repo.insert(returning: true)
+    {:ok, m} =
+      %Message{}
+      |> Message.changeset(%{type: @profile, user_id: user_id, status: @draft, body: ""})
+      |> Repo.insert(returning: true)
+
+    m
   end
 
   @doc """
