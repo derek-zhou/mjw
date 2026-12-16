@@ -61,7 +61,7 @@ defmodule Mjw.Accounts do
                 ETS.delete(@ets_sessions, token)
                 counter + 1
 
-              new_user ->
+              %Session{user: new_user} ->
                 ETS.delete_object(@ets_sessions, {token, :user, old_user})
                 ETS.insert(@ets_sessions, {token, :user, new_user})
                 counter
