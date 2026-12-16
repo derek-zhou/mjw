@@ -26,6 +26,6 @@ defmodule Mjw.Messages.Message do
       :status,
       :body
     ])
-    |> validate_required([:user_id, :body])
+    |> validate_required([:user_id])
   end
 end
