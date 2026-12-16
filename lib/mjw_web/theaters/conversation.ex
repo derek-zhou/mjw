@@ -152,6 +152,18 @@ defmodule MjwWeb.Conversation do
   end
 
   @impl true
+  def handle_post(
+        %{"action" => "profile"},
+        %SeatState{user: %User{id: 1}} = flashes,
+        %TheaterState{peer: peer} = assigns,
+        _token
+      ) do
+    %Message{body: body} = draft = Messages.get_profile(peer)
+    editor = MultiMd.from_text(body)
+    {%{flashes | draft: draft, editor: editor, editor_clean?: true}, assigns}
+  end
+
+  @impl true
   def handle_post(%{"action" => "write"}, %SeatState{} = flashes, assigns, _token) do
     # open the editor with a blank slate
     {%{flashes | editor: MultiMd.from_text(""), editor_clean?: true, draft: nil}, assigns}

@@ -41,6 +41,7 @@ defmodule MjwWeb.Components.Conversation do
   def conversation_page(%{
         editor: editor,
         editor_clean?: editor_clean?,
+        draft: draft,
         flash_info: info,
         flash_error: error,
         order: []
@@ -53,7 +54,7 @@ defmodule MjwWeb.Components.Conversation do
          Misc.flash_info(info),
          Misc.flash_error(error),
          message_editor(editor),
-         editor_toolbar(editor, editor_clean?),
+         editor_toolbar(editor, editor_clean?, Messages.is_profile?(draft)),
          editor_help()
        ],
        class: ["pane", "pane1of1"]
@@ -66,6 +67,7 @@ defmodule MjwWeb.Components.Conversation do
         user: user,
         editor: editor,
         editor_clean?: editor_clean?,
+        draft: draft,
         order: order,
         messages: messages,
         cursor: cursor,
@@ -84,7 +86,7 @@ defmodule MjwWeb.Components.Conversation do
            Misc.flash_info(info),
            Misc.flash_error(error),
            message_editor(editor),
-           editor_toolbar(editor, editor_clean?),
+           editor_toolbar(editor, editor_clean?, Messages.is_profile?(draft)),
            editor_help()
          ],
          class: ["pane", "pane1of2"]
@@ -154,11 +156,20 @@ defmodule MjwWeb.Components.Conversation do
   defp add_cursor_class(classes, false), do: ["unselected" | classes]
   defp add_cursor_class(classes, true), do: ["selected" | classes]
 
-  defp host_action_bar(editor_closed?, previous, next) do
+  defp host_action_bar(true, previous, next) do
     {:div,
      [
        Misc.navi_button("◀", previous && ~p"/conversation/#{previous}"),
-       Misc.action_button(gettext("Write a new letter"), editor_closed? && "write"),
+       Misc.action_button(gettext("Write a new letter"), "write"),
+       Misc.action_button(gettext("Edit the guest profile"), "profile"),
+       Misc.navi_button("▶", next && ~p"/conversation/#{next}")
+     ], class: "action-bar"}
+  end
+
+  defp host_action_bar(false, previous, next) do
+    {:div,
+     [
+       Misc.navi_button("◀", previous && ~p"/conversation/#{previous}"),
        Misc.navi_button("▶", next && ~p"/conversation/#{next}")
      ], class: "action-bar"}
   end
@@ -171,18 +182,26 @@ defmodule MjwWeb.Components.Conversation do
      ], class: "action-bar"}
   end
 
-  defp editor_toolbar(%MultiMd{cursor: cursor, segments: segments, order: order}, editor_clean?) do
+  defp editor_toolbar(
+         %MultiMd{cursor: cursor, segments: segments, order: order},
+         editor_clean?,
+         is_profile?
+       ) do
     save_button = Misc.action_button(gettext("save"), "save")
     send_button = Misc.action_button(gettext("send"), "send")
     close_button = Misc.danger_button(gettext("close"), "discard")
     delete_button = Misc.danger_button(gettext("delete"), "delete")
-    empty? = order == [cursor] && segments[cursor] == ""
 
-    {:div,
-     [
-       unless(empty?, do: if(editor_clean?, do: send_button, else: save_button)),
-       if(empty?, do: delete_button, else: close_button)
-     ], class: "toolbar"}
+    toolbar =
+      cond do
+        is_profile? && editor_clean? -> [close_button]
+        is_profile? -> [save_button, close_button]
+        order == [cursor] && segments[cursor] == "" -> [delete_button]
+        editor_clean? -> [send_button, close_button]
+        true -> [save_button, close_button]
+      end
+
+    {:div, toolbar, class: "toolbar"}
   end
 
   defp segment_toolbar() do

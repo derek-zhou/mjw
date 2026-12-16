@@ -11,6 +11,8 @@ defmodule Mjw.Messages do
   # the message type in database
   @from_me 0
   @from_peer 1
+  # a profile is a unique kind of message, and it is the portrait of the guest from the host
+  @profile 2
 
   # the message status in the database
   @draft 0
@@ -135,6 +137,16 @@ defmodule Mjw.Messages do
   end
 
   def update_draft(
+        %Message{type: @profile} = m,
+        %User{id: 1},
+        body
+      ) do
+    m
+    |> Message.changeset(%{body: body})
+    |> Repo.update()
+  end
+
+  def update_draft(
         %Message{type: @from_peer, status: @draft, user_id: user_id} = m,
         %User{id: user_id},
         body
@@ -166,12 +178,34 @@ defmodule Mjw.Messages do
 
   def send_draft(_m, _user), do: {:error, :forbidden}
 
+  @doc ~S"""
+  return the pofile of one guest, create a empty one if none is found
+  """
+  def get_profile(%User{id: user_id}) do
+    case find_profile(user_id) do
+      nil -> new_profile(user_id)
+      profile -> profile
+    end
+  end
+
+  defp find_profile(user_id) do
+    from(m in Message)
+    |> where([m], m.user_id == ^user_id and m.type == @profile)
+    |> Repo.one()
+  end
+
+  defp new_profile(user_id) do
+    %Message{}
+    |> Message.changeset(%{type: @profile, user_id: user_id, status: @draft, body: ""})
+    |> Repo.insert(returning: true)
+  end
+
   @doc """
-  move all messages under one user to another user
+  move all messages under one user to another user. Profile is not moved
   """
   def move_messages(from, to) do
     Message
-    |> where([l], l.user_id == ^from)
+    |> where([l], l.user_id == ^from and l.type != @profile)
     |> Repo.update_all(set: [user_id: to])
   end
 
@@ -180,4 +214,7 @@ defmodule Mjw.Messages do
 
   def from_me?(%Message{type: @from_me}), do: true
   def from_me?(_), do: false
+
+  def is_profile?(%Message{type: @profile}), do: true
+  def is_profile?(_), do: false
 end
