@@ -110,11 +110,41 @@ defmodule MjwWeb.Components.WaitingRoom do
   end
 
   defp waiting_room_help() do
-    {:p,
-     gettext("""
-     Each user has one waiting room. The room serve 2 purposes: 1, to have an off-the-record
-     chat with another user, and 2, to attest that the other user is the same user on another
-     device.
-     """), class: "footnote"}
+    {:details,
+     [
+       {:summary, gettext("What is it?")},
+       {:p,
+        gettext("""
+        Each user has one waiting room as identified by this URL. The
+        room serves 2 purposes:
+        """)},
+       {:ul,
+        [
+          {:li, gettext("To have an off-the-record chat with another user")},
+          {:li, gettext("To attest that the other user is the same user on another device.")}
+        ]},
+       {:p,
+        gettext("""
+        The owning user must enter the room first, then one other user
+        can join by visit the waiting room URL, be careful to type the
+        same number. After the guest joining, the waiting room is
+        closed to any oother users. The 2 users can exchange texts,
+        images or small files while in the waiting room. None of the
+        informations are recorded in the database and exist soly in
+        memory.
+        """)},
+       {:p,
+        gettext("""
+        The waitng room can also be used to attest the user on a
+        second device is the same user.  Just open the waiting room
+        with your primary device and visit the room from your
+        secondary device. Once joined, A "attest" button will be
+        available to the owning user (primary device). By clicking it
+        you attested the guest is you on a second device. Then, the
+        guest ( secondary device) will be shown a "accept"
+        button. Once accepted, you are logged in as the same identity
+        on both devices.
+        """)}
+     ]}
   end
 end

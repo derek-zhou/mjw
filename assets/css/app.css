@@ -102,16 +102,22 @@ body {
 .toolbar .button.danger {
     background-color: crimson;
 }
-.footnote {
+details {
     color: slategray;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    text-align: center;
+}
+details > summary {
+    padding: 0.25rem 0.5rem;
+    font-weight: bold;
 }
 @media (min-width: 1024px) {
     /*
      * display upto 2 panes, side by side
      */
+    .pane.pane1of1 {
+	width: 100%;
+    }
     .pane.pane1of2,
     .pane.pane2of2 {
 	/*

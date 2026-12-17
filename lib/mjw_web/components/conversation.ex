@@ -261,20 +261,64 @@ defmodule MjwWeb.Components.Conversation do
   end
 
   defp message_list_help() do
-    {:p,
-     gettext("""
-     The message list contains all messages. There are 2 kinds of messages: Drafts and sent
-     messages. Drafts are editable by the originator and not visible to the other party. Click
-     to see the full message.
-     """), class: "footnote"}
+    {:details,
+     [
+       {:summary, gettext("What is it?")},
+       {:p,
+        gettext("""
+        The message list contains all messages between you and the
+        host in reverse chronological order, subjected to visibility
+        restrictions. There are 2 kinds of messages:
+        """)},
+       {:ul,
+        [
+          {:li, gettext("Messages that are sent. They cannot be re-edited.")},
+          {:li,
+           gettext("""
+           Messages that are in drafting. They are not hidden from the other party.
+           """)}
+        ]},
+       {:p,
+        gettext("""
+        Only one message is shown in full at any given time. Click the
+        head of any message to show it, and if the message is still in
+        drafting and the editing pane is not already opened, the draft
+        will be loaded into the editor.
+        """)}
+     ]}
   end
 
   defp editor_help() do
-    {:p,
-     gettext("""
-     The editor shows the draft under editing. Editing is done paragraph by paragraph; click each
-     paragrah to edit. All other paragrahs are shown as HTML. A subset of Markdown syntax is
-     supported.
-     """), class: "footnote"}
+    {:details,
+     [
+       {:summary, gettext("What is it?")},
+       {:p,
+        gettext("""
+        The editor shows the draft under editing. Editing is done
+        paragraph by paragraph; A subset of Markdown syntax is
+        supported. The paragraph under editing is shown in textarea in
+        source form; All other paragrahs are shown as HTML.
+        """)},
+       {:ul,
+        [
+          {:li, gettext("Click each paragragh to edit a different paragragh")},
+          {:li, gettext("Click outside the textarea will notify the server of your editing")},
+          {:li,
+           gettext("""
+           A mini-toolbar under the textarea allow you to insert a new
+           paragragh or rearrange paragraphs
+           """)},
+          {:li, gettext("To delete a paragragh, just delete all text in it")}
+        ]},
+       {:p,
+        gettext("""
+        The main toolbar will show you relvant actions such as "send",
+        "save", "delete", or "close" based on editor states. A draft
+        will never be sent and visible to the other party, until you
+        click the "send" button. "save" will update the draft in place
+        and will be automatic if you left the editor for extended
+        period of time.
+        """)}
+     ]}
   end
 end
