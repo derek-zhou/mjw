@@ -255,21 +255,6 @@ msgstr "提交"
 msgid "User "
 msgstr "用户 "
 
-#: lib/mjw_web/components/waiting_room.ex:114
-#, elixir-autogen, elixir-format
-msgid "Each user has one waiting room. The room serve 2 purposes: 1, to have an off-the-record\nchat with another user, and 2, to attest that the other user is the same user on another\ndevice.\n"
-msgstr "每个用户都有自己的等候室。它有两个作用：1，和任意一个其他用户交谈，2，认证另外一方是自己本人。"
-
-#: lib/mjw_web/components/conversation.ex:274
-#, elixir-autogen, elixir-format
-msgid "The editor shows the draft under editing. Editing is done paragraph by paragraph; click each\nparagrah to edit. All other paragrahs are shown as HTML. A subset of Markdown syntax is\nsupported.\n"
-msgstr "编辑器用以编辑草稿。每段落分别编辑，点击每段落来编辑，其他段落显示HTML。编辑器支持部分Markdown语法。"
-
-#: lib/mjw_web/components/conversation.ex:265
-#, elixir-autogen, elixir-format
-msgid "The message list contains all messages. There are 2 kinds of messages: Drafts and sent\nmessages. Drafts are editable by the originator and not visible to the other party. Click\nto see the full message.\n"
-msgstr "信件列表包含本对话的所有信件。有两种信件：草稿和已发送信件。草稿仍可编辑并且对方不可见。点击信头来显示信件内容。"
-
 #: lib/mjw_web/theaters/conversation.ex:467
 #, elixir-autogen, elixir-format
 msgid " [editing]"
@@ -284,3 +269,85 @@ msgstr " [浏览中]"
 #, elixir-autogen, elixir-format
 msgid "Edit the guest profile"
 msgstr "编辑这个客人的传记"
+
+#: lib/mjw_web/components/conversation.ex:307
+#, elixir-autogen, elixir-format
+msgid "A mini-toolbar under the textarea allow you to insert a new\nparagragh or rearrange paragraphs\n"
+msgstr "文本框下有个小工具条，用以插入段落或移动段落"
+
+#: lib/mjw_web/components/conversation.ex:304
+#, elixir-autogen, elixir-format
+msgid "Click each paragragh to edit a different paragragh"
+msgstr "点击段落来编辑它"
+
+#: lib/mjw_web/components/conversation.ex:305
+#, elixir-autogen, elixir-format
+msgid "Click outside the textarea will notify the server of your editing"
+msgstr "点到文本框外来告知系统你编辑了"
+
+#: lib/mjw_web/components/waiting_room.ex:117
+#, elixir-autogen, elixir-format
+msgid "Each user has one waiting room as identified by this URL. The\nroom serves 2 purposes:\n"
+msgstr "每个用户都有一个有稳定链接的专属等候室，它有两个作用："
+
+#: lib/mjw_web/components/conversation.ex:277
+#, elixir-autogen, elixir-format
+msgid "Messages that are in drafting. They are not hidden from the other party.\n"
+msgstr "编辑中的草稿。对方不可见。"
+
+#: lib/mjw_web/components/conversation.ex:275
+#, elixir-autogen, elixir-format
+msgid "Messages that are sent. They cannot be re-edited."
+msgstr "发送了的信件，不能重编辑。"
+
+#: lib/mjw_web/components/conversation.ex:282
+#, elixir-autogen, elixir-format
+msgid "Only one message is shown in full at any given time. Click the\nhead of any message to show it, and if the message is still in\ndrafting and the editing pane is not already opened, the draft\nwill be loaded into the editor.\n"
+msgstr "每时每刻仅有一封信显示全文。点其他信头来切换显示全文的信件。如果点击的信头是一封草稿，并且编辑器尚未打开，则开始编辑这封草稿。"
+
+#: lib/mjw_web/components/conversation.ex:296
+#, elixir-autogen, elixir-format, fuzzy
+msgid "The editor shows the draft under editing. Editing is done\nparagraph by paragraph; A subset of Markdown syntax is\nsupported. The paragraph under editing is shown in textarea in\nsource form; All other paragrahs are shown as HTML.\n"
+msgstr "编辑器用以编辑草稿。每段落分别编辑，点击每段落来编辑，其他段落显示HTML。编辑器支持部分Markdown语法。"
+
+#: lib/mjw_web/components/conversation.ex:314
+#, elixir-autogen, elixir-format
+msgid "The main toolbar will show you relvant actions such as \"send\",\n\"save\", \"delete\", or \"close\" based on editor states. A draft\nwill never be sent and visible to the other party, until you\nclick the \"send\" button. \"save\" will update the draft in place\nand will be automatic if you left the editor for extended\nperiod of time.\n"
+msgstr "主工具条根据当前状态包含操作诸如：\"发送\"，\"存档\", \"删除\", 或 \"关闭\"。一封草稿在你点击\"发送\"之前是不会让对方看到的。\"存档\" 会更新数据库里的草稿内容，并在你长期不动作的情况下可能被自动触发\n"
+
+#: lib/mjw_web/components/conversation.ex:268
+#, elixir-autogen, elixir-format
+msgid "The message list contains all messages between you and the\nhost in reverse chronological order, subjected to visibility\nrestrictions. There are 2 kinds of messages:\n"
+msgstr "信件列表包含你和此间主人的完整对话（对方草稿不可见），信有两种："
+
+#: lib/mjw_web/components/waiting_room.ex:127
+#, elixir-autogen, elixir-format
+msgid "The owning user must enter the room first, then one other user\ncan join by visit the waiting room URL, be careful to type the\nsame number. After the guest joining, the waiting room is\nclosed to any oother users. The 2 users can exchange texts,\nimages or small files while in the waiting room. None of the\ninformations are recorded in the database and exist soly in\nmemory.\n"
+msgstr "等候室主人必须先进房间，然后，有且仅有一个其他用户可以通过敲入同一个URL尾随进入。这两个用户可以在房间里敲信息，或分享图片或小文件，这些都不会被记录在案，没了就没了。"
+
+#: lib/mjw_web/components/waiting_room.ex:137
+#, elixir-autogen, elixir-format
+msgid "The waitng room can also be used to attest the user on a\nsecond device is the same user.  Just open the waiting room\nwith your primary device and visit the room from your\nsecondary device. Once joined, A \"attest\" button will be\navailable to the owning user (primary device). By clicking it\nyou attested the guest is you on a second device. Then, the\nguest ( secondary device) will be shown a \"accept\"\nbutton. Once accepted, you are logged in as the same identity\non both devices.\n"
+msgstr "等候室还有一个作用，就是休息室主人可以认证休息室客人就是他自己在另一台电脑上。进入方法是一样的，当客人进入后，主人界面会出现一个 \"认证\" 按钮，按键确认客人就是自己的第二台电脑。然后，客人界面将出现一个\"接受\"按钮。只有当认证且接受后，两台电脑才被认为是一个账户。"
+
+#: lib/mjw_web/components/waiting_room.ex:124
+#, elixir-autogen, elixir-format
+msgid "To attest that the other user is the same user on another device."
+msgstr "认证客人是你自己的第二台电脑。"
+
+#: lib/mjw_web/components/conversation.ex:311
+#, elixir-autogen, elixir-format
+msgid "To delete a paragragh, just delete all text in it"
+msgstr "删掉所有文字来删掉整个段落"
+
+#: lib/mjw_web/components/waiting_room.ex:123
+#, elixir-autogen, elixir-format
+msgid "To have an off-the-record chat with another user"
+msgstr "和另一个用户无记录聊天"
+
+#: lib/mjw_web/components/conversation.ex:266
+#: lib/mjw_web/components/conversation.ex:294
+#: lib/mjw_web/components/waiting_room.ex:115
+#, elixir-autogen, elixir-format
+msgid "What is it?"
+msgstr "这是什么？"
